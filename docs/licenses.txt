@@ -1,0 +1,72 @@
+Photography Master uses the following free material.
+
+== People and recorded movements: Microsoft Rocketbox avatar library (changed: re-posed, reduced and recoloured) ==
+
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+== Surroundings: Poly Haven (polyhaven.com), CC0 1.0, no conditions ==
+
+bark_willow brass_candleholders clean_pebbles fern_02 grass_bermuda_01 island_tree_01 leafy_grass plains_sunset poly_wool_herringbone potted_plant_01 red_brick_03 shrub_01
+
+== 3D engine: three.js ==
+
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+== Soft shadows in corners: n8ao, CC0 1.0, no conditions ==
+
+== Music: CC0 tracks from OpenGameArt (Korean edition) ==
+
+The Korean edition replaces the original soundtrack with the following CC0 tracks.
+All six are public domain (CC0 1.0); attribution is optional and given here anyway.
+
+menu.m4a    "Menu Music" by Tempel
+            https://opengameart.org/content/menu-music
+strings.m4a "Emotional piano loop" by LifeDisarmoniA
+            https://opengameart.org/content/emotional-piano-loop
+waltz.m4a   "October Jazz" by Pro Sensory
+            https://opengameart.org/content/october-jazz
+vinyl.m4a   "Chill lofi inspired" by isaiah658
+            https://opengameart.org/content/chill-lofi-inspired
+band.m4a    "Twists" by Alexander Ehlers (FacadeGaikan), from the Free Music Pack
+guitar-busker.m4a "Spacetime" by Alexander Ehlers (FacadeGaikan), from the Free Music Pack
+            https://opengameart.org/content/free-music-pack

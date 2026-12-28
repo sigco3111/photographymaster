@@ -1,0 +1,25 @@
+/** Stand-ins for people too far away to need 20 000 triangles: one instanced body whose legs swing in the vertex shader, and one invisible instanced body that only throws shadows. */
+import * as THREE from 'three';
+function body() {
+  const pos: number[] = [], nor: number[] = [], part: number[] = [], slot: number[] = [], idx: number[] = [];
+  const add = (g: THREE.BufferGeometry, p: number, s: number, x = 0, y = 0, z = 0, sx = 1, sz = 1) => { const b = pos.length / 3, P = g.attributes.position, N = g.attributes.normal; for (let i = 0; i < P.count; i++) { pos.push(P.getX(i) * sx + x, P.getY(i) + y, P.getZ(i) * sz + z); nor.push(N.getX(i), N.getY(i), N.getZ(i)); part.push(p); slot.push(s); } const I = g.index!; for (let i = 0; i < I.count; i++) idx.push(b + I.getX(i)); };
+  const lathe = (p: [number, number][], n = 10) => new THREE.LatheGeometry(p.map(([r, y]) => new THREE.Vector2(r, y)), n);
+  add(lathe([[.2, .72], [.185, .98], [.155, 1.1], [.18, 1.3], [.165, 1.42], [.06, 1.5], [.052, 1.56]]), 0, 0, 0, 0, 0, 1, .68); add(new THREE.SphereGeometry(.088, 10, 8), 0, 2, 0, 1.63, -.012, .86, 1.05); add(new THREE.SphereGeometry(.1, 10, 6, 0, 6.283, 0, 1.75), 0, 3, 0, 1.645, .016, .9, 1);
+  for (const s of [-1, 1]) { add(lathe([[.045, .02], [.05, .1], [.058, .45], [.082, .86]], 7), s < 0 ? 1 : 2, 1, s * .09); add(new THREE.BoxGeometry(.085, .08, .24), s < 0 ? 1 : 2, 3, s * .09, .04, -.05); add(lathe([[.03, .84], [.042, 1.1], [.054, 1.4], [.02, 1.45]], 7), s < 0 ? 3 : 4, 0, s * .205); add(new THREE.SphereGeometry(.042, 6, 5), s < 0 ? 3 : 4, 2, s * .205, .8); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('aPart', new THREE.Float32BufferAttribute(part, 1)); g.setAttribute('aSlot', new THREE.Float32BufferAttribute(slot, 1)); g.setIndex(idx); return g;
+}
+const DECL = `attribute float aPart; attribute float aSlot; attribute vec3 iAnim; attribute vec3 iBot; attribute vec3 iSkin;\nvec3 bend(vec3 p, float y, float a){ float c=cos(a), s=sin(a); p.y-=y; return vec3(p.x, p.y*c-p.z*s+y, p.y*s+p.z*c); }\nfloat swing(){ float w=sin(iAnim.x*6.2832)*iAnim.y; return aPart<.5?0.:aPart<1.5?w*.5:aPart<2.5?-w*.5:aPart<3.5?-w*.42:iAnim.z>.5?-1.75:w*.42; }`;
+const POS = `#include <begin_vertex>\n{ float a=swing(); transformed=bend(transformed, aPart<2.5?.88:1.4, a); }`;
+export class Folk {
+  readonly mesh: THREE.InstancedMesh; readonly shade: THREE.InstancedMesh; private n = 0; private m = 0; private an: THREE.InstancedBufferAttribute; private bot: THREE.InstancedBufferAttribute; private skin: THREE.InstancedBufferAttribute; private M = new THREE.Matrix4(); private q = new THREE.Quaternion(); private s = new THREE.Vector3(); private up = new THREE.Vector3(0, 1, 0); private c = new THREE.Color();
+  constructor(scene: THREE.Object3D, max: number) {
+    const g = body(); this.an = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3); this.bot = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3); this.skin = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3); g.setAttribute('iAnim', this.an); g.setAttribute('iBot', this.bot); g.setAttribute('iSkin', this.skin);
+    const mt = new THREE.MeshStandardMaterial({ roughness: .8 }); mt.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + DECL).replace('#include <begin_vertex>', POS).replace('#include <color_vertex>', '#include <color_vertex>\n vColor.rgb = aSlot<.5 ? vColor.rgb : aSlot<1.5 ? iBot : aSlot<2.5 ? iSkin : vec3(.02,.017,.015);'); }; mt.customProgramCacheKey = () => 'street-folk';
+    this.mesh = new THREE.InstancedMesh(g, mt, max); this.mesh.setColorAt(0, this.c); this.mesh.frustumCulled = false; this.mesh.name = 'folk'; this.mesh.count = 0; scene.add(this.mesh);
+    const no = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); const g2 = new THREE.CapsuleGeometry(.17, 1.3, 3, 8).translate(0, .85, 0); this.shade = new THREE.InstancedMesh(g2, no, max); this.shade.castShadow = true; this.shade.frustumCulled = false; this.shade.count = 0; this.shade.name = 'folk-shadow'; scene.add(this.shade);
+  }
+  begin() { this.n = this.m = 0; }
+  put(p: THREE.Vector3, yaw: number, h: number, phase: number, amp: number, umb: boolean, top: number, bot: number, skin: THREE.Color) { const i = this.n++; this.q.setFromAxisAngle(this.up, yaw); this.M.compose(p, this.q, this.s.setScalar(h / 1.74)); this.mesh.setMatrixAt(i, this.M); this.mesh.setColorAt(i, this.c.setHex(top)); this.an.setXYZ(i, phase, amp, umb ? 1 : 0); this.c.setHex(bot); this.bot.setXYZ(i, this.c.r, this.c.g, this.c.b); this.skin.setXYZ(i, skin.r, skin.g, skin.b); }
+  shadow(p: THREE.Vector3, h: number) { this.M.compose(p, this.q.identity(), this.s.setScalar(h / 1.74)); this.shade.setMatrixAt(this.m++, this.M); }
+  end() { this.mesh.count = this.n; this.shade.count = this.m; for (const a of [this.mesh.instanceMatrix, this.shade.instanceMatrix, this.mesh.instanceColor!, this.an, this.bot, this.skin]) a.needsUpdate = true; }
+}

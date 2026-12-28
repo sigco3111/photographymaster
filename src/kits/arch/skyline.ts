@@ -1,0 +1,42 @@
+import * as THREE from 'three';
+import type { Rng } from '../../core/rng';
+export interface SkylineOpts { radius: number; night?: boolean; /** number of buildings */ count?: number; /** height range */ minH?: number; maxH?: number; /** ring depth */ depth?: number; /** leave an arc free: [centreAngle, halfWidth] rad, 0 = -Z, positive towards +X */ gap?: [number, number]; color?: number; /** share of lit windows at night */ lit?: number; y?: number }
+/** ring of distant instanced buildings with procedural facades and roof clutter; 1 draw call. Fogged by scene.fog and lit by the scene. */
+export function createSkyline(rng: Rng, o: SkylineOpts): THREE.Object3D {
+  const n = o.count ?? 220, geo = new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0); const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .85 }); const U = { kN: { value: o.night ? 1 : 0 }, kL: { value: o.lit ?? .32 } };
+  /* aK: seed, kind (0 facade, 1 roof clutter, 2 warning lamp), height of the whole body */ const CAP = n * 11, aK = new Float32Array(CAP * 3); const ka = new THREE.InstancedBufferAttribute(aK, 3); geo.setAttribute('aK', ka);
+  mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aK;varying vec3 vQ;varying vec3 vM;varying vec3 vK;varying vec2 vSz;').replace('#include <project_vertex>', '#include <project_vertex>\nvec3 sc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));vQ=position*sc;vM=normal;vK=aK;vSz=vec2(abs(normal.x)>.5?sc.z:sc.x,sc.y);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vQ;varying vec3 vM;varying vec3 vK;varying vec2 vSz;uniform float kN,kL;vec3 kE;float kGl=0.;float qh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}`).replace('#include <map_fragment>', `
+{ float sd=floor(vK.x*97.);kE=vec3(0.);
+ if(vK.y>1.5){diffuseColor.rgb=vec3(.05,.01,.01);kE=vec3(3.2,.12,.05)*kN;}
+ else if(vK.y>.5||abs(vM.y)>.5){float a=fwidth(vQ.y)+.001;diffuseColor.rgb*=(abs(vM.y)>.5?.55:.72)*(.86+.28*qh(floor(vQ.xz*.5+vQ.y*.4)+sd));if(abs(vM.y)<.5)diffuseColor.rgb*=1.-.35*smoothstep(.06+a,.0,abs(fract(vQ.y*1.6)-.5)-.38)*(1.-smoothstep(.1,.5,a));}
+ else{
+ float s=qh(vec2(sd,1.)),ty=qh(vec2(sd,5.));vec2 p=vec2((abs(vM.x)>.5?vQ.z:vQ.x)+vSz.x*.5,vQ.y);float side=abs(vM.x)>.5?3.:7.;
+ /* whole windows between solid corners; three families: punched masonry, ribbon windows, glass grid */
+ float cw=ty<.62?mix(1.7,3.0,qh(vec2(sd,2.))):ty<.82?mix(4.5,7.,s):mix(1.3,1.9,s);float nx=max(1.,floor((vSz.x-1.4)/cw));cw=(vSz.x-1.4)/nx;float fh=mix(3.0,3.8,s);vec2 g=vec2((p.x-.7)/cw,(p.y-4.6)/fh);vec2 id=floor(g),f=g-id,aa=max(fwidth(g),vec2(.001));
+ vec2 lo=ty<.62?vec2(mix(.18,.31,qh(vec2(sd,3.))),.24):ty<.82?vec2(.03,.34):vec2(.045,.06),hi=ty<.62?vec2(1.-lo.x,.82):ty<.82?vec2(.97,.82):vec2(.955,.94);
+ vec2 e=smoothstep(lo-aa*.5,lo+aa*.5,f)*(1.-smoothstep(hi-aa*.5,hi+aa*.5,f));float far=smoothstep(.45,1.4,max(aa.x,aa.y)),cov=(hi.x-lo.x)*(hi.y-lo.y);float in_=step(.7,p.x)*step(p.x,vSz.x-.7)*step(4.6,p.y)*step(p.y,vSz.y-1.5);
+ float w=mix(e.x*e.y,cov,far)*in_;float h=qh(id+sd*3.+side),h2=qh(id*1.7+sd+side*5.),fl=qh(vec2(id.y,sd+side)),nearF=1.-far;
+ vec3 base=diffuseColor.rgb;
+ /* courses, slab edges, cornice, shop floor, weather */
+ base*=1.-.16*nearF*smoothstep(.05+aa.y,.0,f.y)*in_;base*=1.+.10*nearF*smoothstep(.10+aa.y,.0,abs(f.y-lo.y+.07))*step(ty,.62)*in_;
+ base*=.86+.28*qh(vec2(floor(p.x/7.3)+sd,side));base*=mix(.62,1.,smoothstep(0.,14.,p.y))*(1.-.22*smoothstep(vSz.y-2.4,vSz.y-1.2,p.y)*step(p.y,vSz.y-1.));base*=1.-.10*sin(p.x*.9+sd)*sin(p.y*.31+sd*2.);
+ float shop=step(p.y,4.)*step(.6,p.y)*smoothstep(.06,.12,abs(fract(p.x/4.2)-.5)*-1.+.5);vec3 gl=mix(vec3(.050,.058,.066),vec3(.16,.155,.145),step(.68,h2)*(.4+.6*h));if(ty>.82)gl=mix(vec3(.045,.06,.07),vec3(.09,.115,.125),h);
+ diffuseColor.rgb=mix(base,mix(gl,vec3(.075,.08,.085),far),max(w,shop*.85));kGl=max(w*(1.-.6*step(.68,h2)*nearF),shop*.6);
+ float on=mix(step(1.-kL,h*.62+fl*.30+.10*step(.86,h2)),kL*.8,far);vec3 wc=mix(vec3(1.,.60,.28),h2<.80?vec3(1.,.74,.46):vec3(.80,.92,1.),step(.45,h2));if(ty>.82){on=mix(step(1.-kL*1.25,fl*.8+h*.2),on,far);wc=vec3(.95,.90,.78);}
+ kE=wc*wc*(on*w*(.05+.60*h*h)*(.55+.6*f.y)+shop*(.12+.35*qh(vec2(floor(p.x/4.2),sd))))*kN;}
+}`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.10,kGl);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=0.;').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor=mix(material.specularColor,vec3(.20),kGl);\n#ifdef USE_ENVMAP\nmaterial.specularF90=1.;\n#endif').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=kE;'); };
+  mat.customProgramCacheKey = () => 'skyline2'; const mesh = new THREE.InstancedMesh(geo, mat, CAP); mesh.name = 'skyline'; const M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color(), c2 = new THREE.Color(), mean = o.color !== undefined ? new THREE.Color(o.color) : null; let k = 0; const dep = o.depth ?? o.radius * .8, hA = o.minH ?? 14, hB = o.maxH ?? 95;
+  const P = new THREE.Vector3(), S = new THREE.Vector3(), O = new THREE.Vector3(); /** box at an offset in the building's own frame */ const put = (x: number, y: number, z: number, dx: number, dz: number, w: number, h: number, d: number, seed: number, kind: number, c: THREE.Color) => { if (k >= CAP) return; O.set(dx, 0, dz).applyQuaternion(q); M.compose(P.set(x + O.x, y, z + O.z), q, S.set(w, h, d)); mesh.setMatrixAt(k, M); mesh.setColorAt(k, c); aK[k * 3] = seed; aK[k * 3 + 1] = kind; aK[k * 3 + 2] = h; k++; };
+  const PAL = [0xa79d90, 0x8a8d90, 0xb0a594, 0x7a7068, 0x9aa3a8, 0x8f8076, 0x946b58, 0xc3b8a4, 0x7f5f52, 0xb9b4aa];
+  for (let i = 0; i < n; i++) { const a = rng.next() * Math.PI * 2; if (o.gap) { let d = Math.abs(a - o.gap[0]) % (Math.PI * 2); d = Math.min(d, Math.PI * 2 - d); if (d < o.gap[1]) continue; } const t = Math.pow(rng.next(), .8), R = o.radius + dep * t; const cl = .5 + .5 * Math.sin(a * 2.3 + 1.1) * Math.cos(a * 1.1); const h = hA + (hB - hA) * Math.pow(rng.next(), 3.2 - 2 * cl) * (.35 + .65 * t); const w = rng.range(12, 30), d = rng.range(12, 28); const x = Math.sin(a) * R, z = -Math.cos(a) * R, y = (o.y ?? 0) - 2; q.setFromAxisAngle(up, -a + rng.range(-.35, .35));
+    let e = (i * 7919 + 13) % 2147483647; const F = () => ((e = (e * 16807 + 11) % 2147483647) / 2147483647); F(); F(); const seed = F();
+    if (mean) { c2.set(PAL[Math.floor(F() * PAL.length)]); const lm = (c: THREE.Color) => c.r * .3 + c.g * .59 + c.b * .11; col.copy(c2).multiplyScalar(lm(mean) / lm(c2)).lerp(mean, .30); } else col.set(rng.pick([0xa79d90, 0x8a8d90, 0xb0a594, 0x7a7068, 0x9aa3a8, 0x8f8076])); col.multiplyScalar(rng.range(.6, 1.05) * 1.12);
+    put(x, y, z, 0, 0, w, h, d, seed, 0, col); let top = y + h, tw = w, td = d;
+    if (h > 40 && rng.chance(.7)) { const sw = w * rng.range(.25, .7), sh = rng.range(3, 14), sd = d * rng.range(.25, .7); put(x, top, z, 0, 0, sw, sh, sd, seed + .5, sh > 8 ? 0 : 1, col); top += sh; tw = sw; td = sd; }
+    /* the roof line is what one sees against the sky: parapet, stair house, plant, tanks, masts */
+    c2.copy(col).multiplyScalar(1.12); put(x, y + h - .5, z, 0, 0, w + .7, 1.3, d + .7, seed, 1, c2); c2.copy(col).multiplyScalar(.8); const m = 1 + Math.floor(F() * 3.4); for (let j = 0; j < m; j++) { const bw = 1.6 + F() * 4.2, bh = 1.4 + F() * 2.6; put(x, y + h, z, (F() - .5) * (w - bw - 2), (F() - .5) * (d - bw - 2), bw, bh + .8, 1.6 + F() * 3.4, seed + j * .1, 1, c2); }
+    if (F() < .45) { const px = (F() - .5) * tw * .6, pz = (F() - .5) * td * .6, mh = 3 + F() * (h > 40 ? 11 : 5); put(x, top, z, px, pz, .16, mh, .16, seed, 1, c2); if (o.night && h > 38) put(x, top + mh, z, px, pz, .5, .5, .5, seed, 2, c2); } if (F() < .28) { const bx = (F() - .5) * w * .6, bz = (F() - .5) * d * .5; c2.set(0x5a4a3e); put(x, y + h + 1.6, z, bx, bz, 2.6, 3.2, 2.6, seed, 1, c2); put(x, y + h + 4.8, z, bx, bz, 1.5, .7, 1.5, seed, 1, c2); for (const s of [-1, 1]) put(x, y + h, z, bx + s, bz + s, .2, 1.7, .2, seed, 1, c2); } }
+  mesh.count = k; ka.needsUpdate = true; mesh.computeBoundingSphere(); mesh.frustumCulled = false; return mesh;
+}

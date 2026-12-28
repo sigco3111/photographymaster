@@ -1,0 +1,10 @@
+/** Standard-mapping gamepad: sticks walk and look, LT aims, RT shoots, bumpers and d-pad set exposure; in menus the d-pad moves focus. */
+import type { UI } from './app'; import { moveFocus } from './dom';
+export function mountGamepad(ui: UI) {
+  const g = ui.game; let prev: boolean[] = [], raf = 0, used = false, rep = 0; const dz = (v: number) => Math.abs(v) < 0.14 ? 0 : (v - Math.sign(v) * 0.14) / 0.86;
+  const loop = () => { raf = requestAnimationFrame(loop); const p = [...navigator.getGamepads()].find(x => x && x.mapping === 'standard'); if (!p) { cancelAnimationFrame(raf); raf = 0; return; } const b = p.buttons.map(x => x.pressed || x.value > 0.45), hit = (i: number) => b[i] && !prev[i]; const [lx, ly, rx, ry] = p.axes.map(dz); const i = g.input;
+    if (g.state === 'playing') { const act = lx || ly || rx || ry || b.some(Boolean); if (act) used = true; if (used) { i.moveX = lx; i.moveZ = ly; i.look(rx * Math.abs(rx) * 17, ry * Math.abs(ry) * 13); if (b[6] !== !!prev[6]) i.mouseR = b[6]; if (b[7] !== !!prev[7]) i.mouseL = b[7]; if (hit(7)) i.click(); if (b[10] !== !!prev[10]) i.hold('ShiftLeft', b[10]); if (g.player.aiming && b[4] !== !!prev[4]) i.hold('ShiftLeft', b[4]); const k: [number, string][] = [[0, 'KeyF'], [1, 'KeyC'], [2, 'KeyM'], [3, 'KeyO'], [9, 'Escape'], [8, 'KeyJ'], [11, 'KeyH']]; for (const [n, c] of k) if (hit(n)) i.press(c); if (hit(12)) g.adjust('aperture', 1); if (hit(13)) g.adjust('aperture', -1); if (hit(14)) g.adjust('shutter', -1); if (hit(15)) g.adjust('shutter', 1); if (b[5]) i.wheel += -(ry || 0) * 0.25; } }
+    else if (ui.view) { const now = performance.now(), x = (b[15] ? 1 : 0) - (b[14] ? 1 : 0) || (Math.abs(lx) > 0.6 ? Math.sign(lx) : 0), y = (b[13] ? 1 : 0) - (b[12] ? 1 : 0) || (Math.abs(ly) > 0.6 ? Math.sign(ly) : 0); if (!x && !y) rep = 0; else if (now > rep) { rep = now + (rep ? 150 : 380); moveFocus(ui.view.el, x, x ? 0 : y); } if (hit(0)) (document.activeElement as HTMLElement)?.click?.(); if (hit(1) || hit(9)) ui.back(); }
+    prev = b; };
+  const go = () => { if (!raf) raf = requestAnimationFrame(loop); }; addEventListener('gamepadconnected', go);
+}

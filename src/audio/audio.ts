@@ -1,0 +1,5 @@
+import type * as THREE from 'three'; import type { EnvSpec } from '../core/types'; import { Engine } from './engine';
+export interface SoundHandle { /** where a recorded track is, in seconds; null while it is not playing */ time?(): number | null; stop(): void; move(p: THREE.Vector3): void }
+export interface AudioEngine { unlock(): void; /** freezes every world sound where it is; menu clicks keep working */ setPaused(on: boolean): void; setVolume(master: number, music: number): void; setAmbience(id: string | null, env?: EnvSpec): void; play(id: string, pos?: THREE.Vector3, o?: { volume?: number; loop?: boolean; rate?: number; /** begin a tune here, in seconds */ start?: number }): SoundHandle; ui(id: 'dial' | 'raise' | 'lower' | 'focus' | 'click' | 'hover' | 'back' | 'success' | 'level' | 'error'): void; shutter(kind: string, t: number): void; step(surface: string, gain: number): void; music(id: 'menu' | null): void; listener(cam: THREE.Camera, dt: number): void }
+/** Fully synthesised audio (see docs/kits/audio.md). Silent until the first user gesture. */
+export function createAudio(): AudioEngine { return new Engine(); }

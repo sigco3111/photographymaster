@@ -1,0 +1,435 @@
+{
+ "good": [
+  {
+   "name": "m-stadium",
+   "id": "sp-stadium",
+   "stand": [
+    26.5,
+    57.2
+   ],
+   "lens": "aurelle-14-24",
+   "focal": 18,
+   "ap": 4,
+   "sh": 0.008,
+   "at": [
+    4,
+    1,
+    4
+   ]
+  },
+  {
+   "name": "m-coach",
+   "id": "sp-coach",
+   "wait": "X.coaches[0].action()?.intensity>.5&&M.ball.x<-14&&T>8",
+   "stand": [
+    -13.2,
+    36.4
+   ],
+   "lens": "halden-135",
+   "ap": 2,
+   "sh": 0.002,
+   "track": "h(X.coaches[0])",
+   "dy": -0.12
+  },
+  {
+   "name": "m-strike",
+   "id": "sp-strike",
+   "wait": "I&&I.name=='through-goal'&&T>I.t.shot-2",
+   "until": "T>I.t.shot-0.02",
+   "stand": [
+    56.8,
+    -9
+   ],
+   "lens": "aurelle-70-200",
+   "focal": 170,
+   "ap": 2.8,
+   "sh": 0.0006,
+   "track": "h(I.actors.striker)",
+   "dy": -0.75
+  },
+  {
+   "name": "m-ballface",
+   "id": "sp-ballface",
+   "wait": "I&&I.name.startsWith('cross')&&T>I.t.cross-1.6",
+   "until": "T>I.t.cross-1.3",
+   "stand": [
+    56.8,
+    30
+   ],
+   "lens": "aurelle-70-200",
+   "focal": 200,
+   "ap": 2.8,
+   "sh": 0.0008,
+   "track": "h(I.actors.winger)",
+   "dy": -0.75
+  },
+  {
+   "name": "m-winger",
+   "id": "sp-winger",
+   "wait": "I&&I.name=='cross-goal'&&I.side==1&&I.dir==1&&T>I.t.cross-4.4&&T<I.t.cross-4",
+   "until": "T>I.t.cross-2.6",
+   "stand": [
+    20,
+    36.8
+   ],
+   "lens": "aurelle-70-200",
+   "focal": 100,
+   "ap": 11,
+   "sh": 0.0166,
+   "track": "new V(I.actors.winger.x,1,I.actors.winger.z)",
+   "dy": 0,
+   "hand": 1
+  },
+  {
+   "name": "m-header",
+   "id": "sp-header",
+   "wait": "I&&I.name=='cross-goal'&&T>I.t.header-1.5",
+   "until": "T>I.t.header-0.03",
+   "stand": [
+    57.2,
+    -12.5
+   ],
+   "lens": "aurelle-70-200",
+   "focal": 150,
+   "ap": 2.8,
+   "sh": 0.0008,
+   "track": "mid(I.actors.header??I.actors.striker,I.actors.marker??I.actors.striker)",
+   "dy": -0.6
+  },
+  {
+   "name": "m-keeper",
+   "id": "sp-keeper",
+   "wait": "I&&I.name=='through-save'&&T>I.t.shot-1",
+   "until": "T>I.t.save-0.02",
+   "stand": [
+    -57,
+    12
+   ],
+   "lens": "aurelle-70-200",
+   "focal": 135,
+   "ap": 2.8,
+   "sh": 0.0006,
+   "track": "mid(h(I.actors.keeper),I.actors.keeper.h.footWorld('left',new V()))"
+  },
+  {
+   "name": "m-joy",
+   "id": "sp-joy",
+   "wait": "I&&I.actors.scorer&&T>I.t.celebrate-1.5&&T<I.t.celebrate-1",
+   "until": "T>I.t.celebrate+0.15",
+   "stand": [
+    58.4,
+    32.5
+   ],
+   "lens": "aurelle-70-200",
+   "focal": 200,
+   "ap": 2.8,
+   "sh": 0.00125,
+   "track": "h(I.actors.scorer)",
+   "dy": -0.3,
+   "ev": 0
+  },
+  {
+   "name": "m-reaction",
+   "id": "sp-reaction",
+   "wait": "X.fans[2].action()?.name=='reaction of joy'&&X.fans[2].action().intensity>.8",
+   "stand": [
+    -21.3,
+    36.8
+   ],
+   "lens": "aurelle-85",
+   "ap": 2.8,
+   "sh": 0.002,
+   "track": "h(X.fans[2])",
+   "dy": -0.4
+  }
+ ],
+ "careless": [
+  {
+   "name": "c-spawn",
+   "stand": [
+    0,
+    46.6
+   ],
+   "at": [
+    0,
+    2,
+    0
+   ]
+  },
+  {
+   "name": "c-touch-wide",
+   "stand": [
+    20,
+    36.8
+   ],
+   "wait": "I&&I.name=='cross-goal'&&T>I.t.header",
+   "at": [
+    45,
+    1,
+    0
+   ],
+   "focal": 35
+  },
+  {
+   "name": "c-coach-back",
+   "stand": [
+    -10.5,
+    41
+   ],
+   "focal": 50,
+   "track": "h(X.coaches[0])"
+  },
+  {
+   "name": "c-goal-early",
+   "stand": [
+    57.2,
+    -9
+   ],
+   "lens": "aurelle-70-200",
+   "focal": 150,
+   "ap": 2.8,
+   "sh": 0.0008,
+   "wait": "I&&I.name=='through-goal'&&T>I.t.shot-1.6&&T<I.t.shot-1.3",
+   "track": "h(I.actors.striker)"
+  },
+  {
+   "name": "c-winger-slow-static",
+   "stand": [
+    20,
+    36.8
+   ],
+   "lens": "aurelle-70-200",
+   "focal": 100,
+   "ap": 11,
+   "sh": 0.0166,
+   "wait": "I&&I.name.startsWith('cross')&&I.side==1&&T>I.t.cross-3",
+   "at": [
+    20,
+    1,
+    28
+   ]
+  },
+  {
+   "name": "c-fans-calm",
+   "stand": [
+    -21.3,
+    37
+   ],
+   "wait": "I&&I.name=='touch-tackle'&&T>I.t.tackle-3",
+   "focal": 50,
+   "track": "h(X.fans[2])"
+  },
+  {
+   "name": "c-keeper-idle",
+   "stand": [
+    -57,
+    12
+   ],
+   "wait": "I&&I.name=='through-save'&&T>I.t.shot-4",
+   "lens": "aurelle-70-200",
+   "focal": 135,
+   "ap": 2.8,
+   "sh": 0.0006,
+   "track": "h(M.get(0,'GK'))"
+  },
+  {
+   "name": "c-pitch-wide",
+   "stand": [
+    4,
+    36.8
+   ],
+   "lens": "aurelle-14-24",
+   "focal": 18,
+   "ap": 4,
+   "at": [
+    0,
+    1,
+    0
+   ]
+  }
+ ],
+ "walks": [
+  {
+   "name": "round the ground",
+   "run": 1,
+   "path": [
+    [
+     0,
+     50
+    ],
+    [
+     0,
+     43.5
+    ],
+    [
+     0,
+     39.6
+    ],
+    [
+     -19,
+     39
+    ],
+    [
+     -25,
+     37
+    ],
+    [
+     -34,
+     39
+    ],
+    [
+     -52,
+     37
+    ],
+    [
+     -57,
+     34
+    ],
+    [
+     -57.3,
+     14
+    ],
+    [
+     -57.3,
+     -14
+    ],
+    [
+     -57.2,
+     -36.5
+    ],
+    [
+     0,
+     -37
+    ],
+    [
+     57.2,
+     -36.5
+    ],
+    [
+     57.3,
+     -14
+    ],
+    [
+     57.3,
+     14
+    ],
+    [
+     57,
+     37.5
+    ],
+    [
+     36,
+     38.8
+    ],
+    [
+     22,
+     38.8
+    ],
+    [
+     8,
+     39.6
+    ],
+    [
+     0,
+     40
+    ]
+   ]
+  },
+  {
+   "name": "up to the gantry",
+   "path": [
+    [
+     8,
+     39.6
+    ],
+    [
+     27,
+     40.5
+    ],
+    [
+     27,
+     44
+    ],
+    [
+     27,
+     56.8
+    ],
+    [
+     24,
+     57.4
+    ],
+    [
+     30,
+     57.4
+    ],
+    [
+     27,
+     56.4
+    ],
+    [
+     27,
+     41
+    ]
+   ]
+  },
+  {
+   "name": "corner deck",
+   "path": [
+    [
+     -50,
+     38.6
+    ],
+    [
+     -55,
+     38.6
+    ],
+    [
+     -57.6,
+     38.6
+    ]
+   ]
+  },
+  {
+   "name": "not onto the pitch",
+   "blocked": true,
+   "path": [
+    [
+     0,
+     39.6
+    ],
+    [
+     0,
+     30
+    ]
+   ]
+  },
+  {
+   "name": "not onto the pitch from the goal line",
+   "blocked": true,
+   "path": [
+    [
+     58,
+     12
+    ],
+    [
+     45,
+     12
+    ]
+   ]
+  },
+  {
+   "name": "not into the crowd",
+   "blocked": true,
+   "path": [
+    [
+     -20,
+     39.6
+    ],
+    [
+     -20,
+     47
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+#!/usr/bin/env node
+/* Screenshot / playtest harness (system Chrome, real GPU).
+ node tools/shot.mjs --stage street [--view name|all] [--pos x,z,yaw,pitch[,fov]] [--t 4] [--q high] [--size 1440x810] [--out dir]
+   [--aim 1] [--photo 1 --focal 50 --ap 2 --lens id --body id --shutter 0.004] [--url "?..."] [--eval "js"] [--perf 1] [--html path-relative-to-root]
+ Writes PNG/JPG files to shots/<out|stage>/ and prints console errors, draw calls, triangles and frame time. */
+import puppeteer from 'puppeteer-core'; import fs from 'node:fs'; import path from 'node:path'; import net from 'node:net'; import { spawn } from 'node:child_process';
+const a = {}; const v = process.argv.slice(2); for (let i = 0; i < v.length; i++) if (v[i].startsWith('--')) { a[v[i].slice(2)] = v[i + 1] && !v[i + 1].startsWith('--') ? v[++i] : '1'; }
+const root = path.resolve(import.meta.dirname, '..'), PORT = 5199; const [W, H] = (a.size || '1440x810').split('x').map(Number);
+const up = () => new Promise(r => { const s = net.connect(PORT, 'localhost'); s.on('connect', () => { s.destroy(); r(true); }); s.on('error', () => r(false)); });
+if (!(await up())) { spawn('npx', ['vite'], { cwd: root, detached: true, stdio: 'ignore' }).unref(); for (let i = 0; i < 40 && !(await up()); i++) await new Promise(r => setTimeout(r, 250)); }
+// at most 3 GPU browsers at once across all agents
+const LK = path.join(root, 'shots', '.locks'); fs.mkdirSync(LK, { recursive: true }); let lock = null; const t0 = Date.now();
+const Q = path.join(LK, 'q'); fs.mkdirSync(Q, { recursive: true }); const ticket = path.join(Q, `${process.env.VIP ? '0' : ''}${Date.now()}-${process.pid}`); fs.writeFileSync(ticket, ''); const drop = () => { try { fs.rmSync(ticket, { force: true }); } catch { /* gone */ } }; process.on('exit', drop);
+/* first come, first served; two stages at a time is all that fits in the memory of this computer. VIP=1 goes to the front */
+const first = () => { for (const t of fs.readdirSync(Q).sort()) { if (t === path.basename(ticket)) return true; try { process.kill(+t.split('-')[1], 0); return false; } catch { fs.rmSync(path.join(Q, t), { force: true }); } } return true; };
+while (!lock) { if (!first()) { if (Date.now() - t0 > 1500000) throw new Error('lock timeout'); await new Promise(r => setTimeout(r, 300)); continue; } /* the head of the line looks often */ await new Promise(r => setTimeout(r, 15)); for (const n of ['a', 'b']) { const f = path.join(LK, n); try { const pid = +fs.readFileSync(f, 'utf8'); try { process.kill(pid, 0); } catch { fs.rmSync(f, { force: true }); } } catch { /* free */ } try { fs.writeFileSync(f, String(process.pid), { flag: 'wx' }); lock = f; drop(); break; } catch { /* taken */ } } if (!lock) { if (Date.now() - t0 > 1500000) throw new Error('lock timeout'); } }
+const done = () => { try { fs.rmSync(lock, { force: true }); } catch {} }; process.on('exit', done); process.on('SIGINT', () => process.exit(1)); process.on('SIGTERM', () => process.exit(1));
+const b = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio', '--hide-scrollbars', `--window-size=${W},${H}`], defaultViewport: { width: W, height: H }, protocolTimeout: 300000 });
+const kill = setTimeout(() => { console.error('TIMEOUT 280s'); b.process()?.kill(); done(); process.exit(2); }, 280000);
+try {
+  const p = await b.newPage(); const errs = new Map(); const E = s => errs.set(s, (errs.get(s) || 0) + 1); p.on('console', m => { if (m.type() === 'error' || /THREE|WebGL/.test(m.text()) && m.type() === 'warn') E(`[${m.type()}] ${m.text().slice(0, 900)}`); }); p.on('pageerror', e => E('[pageerror] ' + (e.stack || e).toString().slice(0, 900)));
+  const out = path.join(root, 'shots', a.out || a.stage || 'page'); fs.mkdirSync(out, { recursive: true }); const url = a.html ? `http://localhost:${PORT}/${a.html}` : `http://localhost:${PORT}/${a.url || `?stage=${a.stage}&q=${a.q || 'high'}&mute`}`; const tl = Date.now(); await p.goto(url, { waitUntil: 'load', timeout: 60000 });
+  if (a.stage) { await p.waitForFunction('window.__ready||window.__error', { timeout: 240000, polling: 200 }); const er = await p.evaluate('window.__error'); if (er) console.error('LOAD ERROR', er); console.log('load ms', Date.now() - tl);
+    if (!er) {
+    await p.evaluate(() => { window.__manual = true; const u = document.getElementById('ui'); if (u) u.style.visibility = 'hidden'; }); if (a.hud) await p.evaluate(() => { document.getElementById('ui').style.visibility = ''; });
+    const T = +(a.t || 3); await p.evaluate(T => { const g = __game; for (let i = 0; i < T * 30; i++) g.worldStep(1 / 30); }, T);
+    const views = a.pos ? [(() => { const n = a.pos.split(',').map(Number); return { name: a.name || 'pos', x: n[0], z: n[1], yaw: n[2], pitch: n[3] || 0, fov: n[4] }; })()] : await p.evaluate(v => { const l = __game.stage.viewpoints; return v === 'all' ? l : [l.find(x => x.name === v) || l[0]]; }, a.view || 'all');
+    for (const s of views) {
+      const info = await p.evaluate((s, a) => { const g = __game, P = g.player; if (a.body) { const d = g; } P.teleport(s.x, s.z, s.yaw, s.pitch || 0, g.stage); P.firstPerson = !a.third; P.aimBlend = a.third ? 0 : 1; if (g.hero && !a.third) g.hero.root.visible = false; if (a.focal) { g.gear.settings.focal = +a.focal; } if (a.ap) { g.setSetting('mode', 'A'); g.setSetting('aperture', +a.ap); } if (a.shutter) { g.setSetting('mode', 'S'); g.setSetting('shutter', +a.shutter); } P.aiming = !!(a.aim || a.photo); g.toggleAim = P.aiming; const f = s.fov || 62; if (!a.aim && !a.photo) { const o = P.update.bind(P); P.update = (dt, i, st, c, cam, x, y) => o(dt, i, st, c, cam, x, f); } let ms = 0; for (let i = 0; i < 24; i++) { const t = performance.now(); g.step(1 / 60); g.renderer.getContext().finish(); if (i > 8) ms += (performance.now() - t) / 15; } if (!a.aim && !a.photo) delete P.update; const r = g.renderer.info.render; return { cpuMs: +ms.toFixed(1), calls: r.calls, tris: r.triangles, meter: +g.view.meter.toFixed(2), luma: +g.pipeline.meterLuma.toFixed(3) }; }, s, a);
+      // let async readbacks settle, then redraw
+      for (let k = 0; k < 6; k++) { await new Promise(r => setTimeout(r, 40)); await p.evaluate((f, aim) => { const g = __game, P = g.player; const o = P.update; if (!aim) { const u = P.update.bind(P); P.update = (dt, i, st, c, cam, x, y) => u(dt, i, st, c, cam, x, f); } for (let i = 0; i < 6; i++) g.step(1 / 60); if (!aim) delete P.update; }, s.fov || 62, !!(a.aim || a.photo)); }
+      if (a.eval) console.log('eval:', JSON.stringify(await p.evaluate(a.eval)));
+      if (a.photo) { const r = await p.evaluate(async () => { const g = __game; const t = performance.now(); const ph = await g.shoot(); const u = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(ph.blob); }); return { u, ms: performance.now() - t, m: { ...ph.meta, hits: ph.meta.hits.slice(0, 4) }, s: ph.score }; }); const f = path.join(out, `${s.name}-photo.jpg`); fs.writeFileSync(f, Buffer.from(r.u.split(',')[1], 'base64')); console.log(f, `capture ${r.ms | 0}ms`, JSON.stringify(r.m), JSON.stringify(r.s)); }
+      else { const f = path.join(out, `${s.name}.png`); await p.screenshot({ path: f }); console.log(f, JSON.stringify(info)); }
+    } } }
+  else { await new Promise(r => setTimeout(r, +(a.t || 2) * 1000)); if (a.eval) console.log('eval:', JSON.stringify(await p.evaluate(a.eval))); if (a.wait) await new Promise(r => setTimeout(r, +a.wait * 1000)); const f = path.join(out, `${a.name || 'page'}.png`); await p.screenshot({ path: f }); console.log(f); }
+  for (const [e, n] of errs) console.log(`x${n} ${e}`); if (!errs.size) console.log('no console errors');
+} finally { clearTimeout(kill); await b.close().catch(() => {}); done(); }
+process.exit(0);
