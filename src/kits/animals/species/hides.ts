@@ -2,7 +2,7 @@ import { register, type SpeciesDef } from '../animal'; import { sstep, lerp, cla
 
 const HOOFTOE = (k: number): [number, number, number, number, number?][] => [[4, 0.036 * k, 0.042 * k, 0.04 * k], [4.4, 0.036 * k, 0.04 * k, 0.04 * k], [4.7, 0.046 * k, 0.05 * k, 0.046 * k], [4.95, 0.048 * k, 0.06 * k, 0.05 * k]];
 // ---- white rhino
-register('rhino', { height: 1.85, length: 3.7, width: 1.2, label: 'White rhino', tags: ['rhino', 'big-five', 'mammal'], interest: 0.95, k: 0.07, s: 0.04, grid: 1.08, size: 1.2, lidDir: [0.35, 0.1, 1],
+register('rhino', { height: 1.85, length: 3.7, width: 1.2, label: '흰 코뿔소', tags: ['rhino', 'big-five', 'mammal'], interest: 0.95, k: 0.07, s: 0.04, grid: 1.08, size: 1.2, lidDir: [0.35, 0.1, 1],
   coat: { pattern: 'hide', cell: 2.4, ribs: { f0: 0.25, f1: -0.45, y0: 0.78, y1: 1.5, gap: 0.14, slant: 0.3, amp: 0.007 }, light: 0xa3917a, iris: 0x2e1a0e, irisEdge: 0x0e0704, pupilSize: 0.32, rim: 0.4, sheen: 0.3, inks: [[[2.0, 0.70, 0], [1.78, 0.755, 0.115], 0.009, 0x1d1613, 0.9, 0.006, 0.004], [[1.985, 0.835, 0.075], [1.955, 0.845, 0.09], 0.02, 0x0c0808, 1, 0.01, 0.006]] },
   sculpt: (S, B, H, rng) => {
     buildQuad(S, B, { rear: [0.3, -0.5, 0.12], k: 0.12, j: { body: [0, 1.15], hips: [-0.6, 1.25], chest: [0.45, 1.25], belly: [-0.05, 1.0], neck: [[0.95, 1.32], [1.2, 1.28]], head: [1.4, 1.22], jaw: [1.5, 0.95], ear: [1.36, 1.42, 0.12], eye: [1.68, 1.09, 0.15], tail: [[-1.28, 1.35], [-1.36, 1.15], [-1.38, 0.95]],
@@ -19,7 +19,7 @@ register('rhino', { height: 1.85, length: 3.7, width: 1.2, label: 'White rhino',
   }, rig: { neck: names('neck', 2), tail: names('tail', 3), legs: LEGS.column, muzzle: [1.96, 0.68], gaits: { walk: { T: 1.45, S: 1.45, duty: 0.66, ph: [0.23, 0.73, 0, 0.5], lift: 0.11, liftH: 0.1, fold: 0.75, foldH: 0.6, bob: 0.015, sway: 0.03, nod: 0.05, roll: 0.55, neck: -0.12 }, trot: { T: 0.72, S: 2.2, duty: 0.45, ph: [0, 0.5, 0.5, 0], lift: 0.18, liftH: 0.16, fold: 1, foldH: 0.8, bob: 0.03, bobN: 2, bobPh: 0.3, nod: 0.03, roll: 0.7 }, run: { T: 0.55, S: 4.6, duty: 0.28, ph: [0.5, 0.62, 0, 0.12], lift: 0.28, liftH: 0.26, fold: 1.1, foldH: 0.9, bob: 0.07, bobPh: 0.12, pitch: 0.07, pitchPh: 0.28, flex: 0.06, nod: 0.1, roll: 0.8 } }, alertNeck: 0.12, earAlert: 0.7, restY: 0.02, graze: { head: -0.25, y: 0.03 }, drink: { head: -0.2, y: 0.0, bend: 0.03 }, swish: 0.9 } });
 
 // ---- cape buffalo
-register('buffalo', { height: 1.65, length: 2.7, width: 0.95, label: 'Cape buffalo', tags: ['buffalo', 'big-five', 'mammal', 'herd'], interest: 0.85, k: 0.06, s: 0.034, grid: 1.1, size: 1, lidDir: [0.35, 0.05, 1],
+register('buffalo', { height: 1.65, length: 2.7, width: 0.95, label: '케이프 물소', tags: ['buffalo', 'big-five', 'mammal', 'herd'], interest: 0.85, k: 0.06, s: 0.034, grid: 1.1, size: 1, lidDir: [0.35, 0.05, 1],
   coat: { pattern: 'plain', fur: 0.012, furFine: 1.4, ribs: { f0: 0.22, f1: -0.44, y0: 0.72, y1: 1.4, gap: 0.115, slant: 0.3, amp: 0.006 }, hairScale: 8, hairLen: 0.008, iris: 0x24140b, irisEdge: 0x080403, pupil: 'bar', pupilSize: 0.3, rim: 0.7, sheen: 0.4, inks: [[[1.72, 0.945, 0], [1.56, 1.0, 0.075], 0.006, 0x050303, 0.9, 0.004, 0.003], [[1.725, 1.02, 0.05], [1.695, 1.035, 0.075], 0.018, 0x030202, 1, 0.008, 0.005]] },
   sculpt: (S, B, H, rng) => {
     buildQuad(S, B, { rear: [0.2, -0.4, 0.16], k: 0.1, j: { body: [0, 1.05], hips: [-0.5, 1.12], chest: [0.35, 1.12], belly: [-0.05, 0.9], neck: [[0.78, 1.25], [1.0, 1.3]], head: [1.18, 1.32], jaw: [1.28, 1.18], ear: [1.2, 1.32, 0.14], eye: [1.4, 1.235, 0.125], tail: [[-1.02, 1.32], [-1.12, 1.1], [-1.15, 0.85], [-1.15, 0.65]],
@@ -36,7 +36,7 @@ register('buffalo', { height: 1.65, length: 2.7, width: 0.95, label: 'Cape buffa
 
 // ---- hippo
 const HP: QuadSpec['front'] = [[0.35, 0.12, 0.24, 0.2], [1, 0.16, 0.24, 0.18], [1.6, 0.155, 0.2, 0.17], [2.1, 0.13, 0.145, 0.14], [2.6, 0.105, 0.11, 0.115], [3, 0.1, 0.105, 0.11], [3.5, 0.09, 0.095, 0.1], [4, 0.11, 0.11, 0.115], [4.5, 0.14, 0.13, 0.13], [4.92, 0.13, 0.11, 0.075]];
-register('hippo', { height: 1.5, length: 3.5, width: 1.35, label: 'Hippopotamus', tags: ['hippo', 'mammal', 'river'], interest: 0.9, k: 0.08, s: 0.045, grid: 1.13, size: 1.2, lidDir: [0.35, 0.2, 1],
+register('hippo', { height: 1.5, length: 3.5, width: 1.35, label: '하마', tags: ['hippo', 'mammal', 'river'], interest: 0.9, k: 0.08, s: 0.045, grid: 1.13, size: 1.2, lidDir: [0.35, 0.2, 1],
   coat: { pattern: 'hide', cell: 2.0, light: 0x9c8272, iris: 0x5a3416, irisEdge: 0x160b06, pupilSize: 0.3, rim: 0.6, sheen: 0.4, inks: [[[2.0, 1.07, 0.13], [1.965, 1.08, 0.15], 0.018, 0x0c0606, 1, 0.01, 0.006]] },
   sculpt: (S, B) => {
     buildQuad(S, B, { jawOpen: 0.45, k: 0.13, j: { body: [0, 0.85], hips: [-0.65, 0.95], chest: [0.4, 0.95], belly: [-0.1, 0.75], neck: [[0.85, 1.02], [1.05, 1.04]], head: [1.22, 1.04], jaw: [1.34, 0.84], ear: [1.27, 1.27, 0.155], eye: [1.46, 1.175, 0.172], tail: [[-1.36, 1.0], [-1.44, 0.84], [-1.45, 0.7]],
@@ -52,7 +52,7 @@ register('hippo', { height: 1.5, length: 3.5, width: 1.35, label: 'Hippopotamus'
   }, rig: { neck: names('neck', 2), tail: names('tail', 3), legs: LEGS.column, muzzle: [1.95, 0.56], gaits: { walk: { T: 1.25, S: 1.1, duty: 0.66, ph: [0.23, 0.73, 0, 0.5], lift: 0.09, fold: 0.7, foldH: 0.6, bob: 0.012, sway: 0.03, nod: 0.05, roll: 0.6 }, trot: { T: 0.62, S: 1.9, duty: 0.44, ph: [0, 0.5, 0.5, 0], lift: 0.14, fold: 0.9, foldH: 0.8, bob: 0.03, bobN: 2, bobPh: 0.3, roll: 0.7 } }, alertNeck: 0.12, earAlert: 0.4, restY: 0.27, restNeck: 0, swimY: 0.72, graze: { head: -0.2, y: 0.03 }, drink: { head: -0.1, y: 0, bend: 0.02 }, roarNeck: 0.18, roarHead: 0.55, roarJaw: 1.05, swish: 1 } });
 
 // ---- warthog
-register('warthog', { height: 0.8, length: 1.35, width: 0.4, label: 'Warthog', tags: ['warthog', 'mammal'], interest: 0.7, k: 0.035, s: 0.02, grid: 1.1, size: 0.5, lidDir: [0.35, 0.1, 1], base: 1,
+register('warthog', { height: 0.8, length: 1.35, width: 0.4, label: '혹멧돼지', tags: ['warthog', 'mammal'], interest: 0.7, k: 0.035, s: 0.02, grid: 1.1, size: 0.5, lidDir: [0.35, 0.1, 1], base: 1,
   coat: { pattern: 'plain', fur: 0.017, furFine: 0.9, hairScale: 13, hairLen: 0.008, iris: 0x2e1a0e, irisEdge: 0x0c0604, pupilSize: 0.32, rim: 0.8, sheen: 0.4, inks: [[[1.0, 0.405, 0], [0.86, 0.43, 0.05], 0.004, 0x100a08, 0.9, 0.002, 0.002], [[1.028, 0.462, 0.013], [1.026, 0.462, 0.018], 0.0095, 0x060303, 1, 0.004, 0.003]] },
   sculpt: (S, B, H, rng) => {
     buildQuad(S, B, { rear: [0.12, -0.2, 0.12], k: 0.055, j: { body: [0, 0.48], hips: [-0.26, 0.52], chest: [0.18, 0.52], belly: [-0.03, 0.42], neck: [[0.42, 0.58], [0.5, 0.6]], head: [0.57, 0.62], jaw: [0.64, 0.53], ear: [0.58, 0.74, 0.075], eye: [0.735, 0.66, 0.07], tail: [[-0.53, 0.6], [-0.58, 0.5], [-0.6, 0.4], [-0.6, 0.32]],

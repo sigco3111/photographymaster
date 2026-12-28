@@ -2,10 +2,10 @@
 import * as THREE from 'three'; import type { Colliders } from '../../core/colliders'; import { KERB, ss, V } from './util';
 export interface Puddle { id: string; label: string; x: number; z: number; rx: number; rz: number; y: number }
 export const PUDDLES: Puddle[] = [
-  { id: 'puddle', label: 'Puddle in the plaza', x: -51.2, z: 17, rx: 3.5, rz: 2.3, y: KERB },
-  { id: 'puddle-corner', label: 'Puddle on the corner', x: 9.6, z: 11.2, rx: 1.7, rz: 2.1, y: KERB },
-  { id: 'puddle-alley', label: 'Puddle in the alley', x: -21.6, z: 28.4, rx: 2.7, rz: 1.35, y: KERB },
-  { id: 'puddle-bar', label: 'Puddle by the bar', x: -9.4, z: 37.4, rx: 1.5, rz: 2.4, y: KERB },
+  { id: 'puddle', label: '광장의 물웅덩이', x: -51.2, z: 17, rx: 3.5, rz: 2.3, y: KERB },
+  { id: 'puddle-corner', label: '모퉁이의 물웅덩이', x: 9.6, z: 11.2, rx: 1.7, rz: 2.1, y: KERB },
+  { id: 'puddle-alley', label: '골목의 물웅덩이', x: -21.6, z: 28.4, rx: 2.7, rz: 1.35, y: KERB },
+  { id: 'puddle-bar', label: '바 옆 물웅덩이', x: -9.4, z: 37.4, rx: 1.5, rz: 2.4, y: KERB },
 ];
 export const PUDDLE = PUDDLES[0];
 /** something that shines, and how much one sees of it in water: 1 for a neon sign, less for a lamp or a bulb */ export interface Glow { p: THREE.Vector3; k: number }

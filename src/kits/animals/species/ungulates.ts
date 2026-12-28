@@ -39,7 +39,7 @@ function equid(horse: boolean): SpeciesDef {
 register('zebra', equid(false)); register('horse', equid(true));
 
 // ---------------------------------------------------------------- giraffe
-register('giraffe', { height: 4.75, length: 2.9, width: 0.9, label: 'Giraffe', tags: ['giraffe', 'mammal', 'tall'], interest: 0.9, k: 0.08, s: 0.045, size: 1.5, lidDir: [0.4, -0.05, 1], tint: 0.05,
+register('giraffe', { height: 4.75, length: 2.9, width: 0.9, label: '기린', tags: ['giraffe', 'mammal', 'tall'], interest: 0.9, k: 0.08, s: 0.045, size: 1.5, lidDir: [0.4, -0.05, 1], tint: 0.05,
   coat: { pattern: 'giraffe', fur: 0.0085, furFine: 2, ribs: { f0: 0.3, f1: -0.42, y0: 1.72, y1: 2.6, gap: 0.12, slant: 0.32, amp: 0.005 }, dark: 0x5c4231, light: 0xead9b4, cell: 3.1, hairScale: 7, hairLen: 0.009, iris: 0x2a160b, irisEdge: 0x0c0604, pupil: 'bar', pupilSize: 0.3, rim: 0.8, hairBump: 0.6, inks: [[[2.0, 4.222, 0.0], [1.88, 4.262, 0.055], 0.005, 0x1a0f0a, 0.9, 0.003, 0.0025], [[1.985, 4.305, 0.026], [1.955, 4.315, 0.04], 0.009, 0x0a0605, 1, 0.004, 0.004]] },
   sculpt: (S, B, H, rng) => {
     const crestP: any = [[1.40, 4.66], [1.3, 4.45], [1.12, 4.0], [0.92, 3.5], [0.7, 3.08], [0.5, 2.94]];

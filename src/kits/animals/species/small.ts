@@ -4,7 +4,7 @@ const sc = (r: any[][], k: number, kx = k): any => r.map(q => [q[0], q[1] * kx, 
 const whisk = (S: any, B: any, f: number, y: number, x: number, L: number) => { for (let i = 0; i < 4; i++) addHorn(S, B, { pts: [[f, y - i * 0.02 * L, x], [f - 0.15 * L, y + (0.1 - i * 0.1) * L, x + 0.6 * L], [f - 0.4 * L, y + (0.05 - i * 0.18) * L, x + 0.95 * L]], r: t => 0.004 * L * (1 - t * 0.7), bone: 'head', rings: 3, seg: 3, paint: v => v.set(0x2a2420).mix(0xf0e8dc, 0.5) }); };
 
 // meerkat: long slim body, drawn on all fours; 'alert' = sentinel upright
-register('meerkat', { height: 0.3, length: 0.34, width: 0.12, label: 'Meerkat', tags: ['meerkat', 'mammal', 'sentinel'], interest: 0.85, k: 0.013, s: 0.0075, size: 0.17, grid: 1.065, lidDir: [0.8, 0.1, 0.6], tint: 0.05,
+register('meerkat', { height: 0.3, length: 0.34, width: 0.12, label: '미어캣', tags: ['meerkat', 'mammal', 'sentinel'], interest: 0.85, k: 0.013, s: 0.0075, size: 0.17, grid: 1.065, lidDir: [0.8, 0.1, 0.6], tint: 0.05,
   coat: { pattern: 'plain', fur: 0.0085, furFine: 0.95, hairScale: 40, hairLen: 0.0028, iris: 0x3a2010, irisEdge: 0x120804, pupilSize: 0.42, rim: 1.5, sheen: 1, hairBump: 0.5, inks: [[[0.243, 0.198, 0], [0.205, 0.2, 0.011], 0.0014, 0x120a08, 0.9, 0.0008]] },
   sculpt: (S, B, H, rng) => {
     const e: P3 = [0.2, 0.2215, 0.0145]; buildQuad(S, B, { k: 0.02, j: { body: [0, 0.128], hips: [-0.075, 0.135], chest: [0.05, 0.138], belly: [-0.01, 0.118], neck: [[0.105, 0.165], [0.13, 0.188]], head: [0.152, 0.21], jaw: [0.178, 0.204], ear: [0.158, 0.225, 0.024], eye: e, tail: [[-0.135, 0.125], [-0.175, 0.095], [-0.215, 0.07], [-0.26, 0.05]],
@@ -17,7 +17,7 @@ register('meerkat', { height: 0.3, length: 0.34, width: 0.12, label: 'Meerkat', 
   }, rig: { neck: names('neck', 2), tail: names('tail', 4), legs: [{ ...LEGS.paw[0], rest: [0, -14, 22, 10, -10] }, LEGS.paw[1]], muzzle: [0.245, 0.198], gaits: pawGaits(0.13, { walk: { T: 0.42, S: 0.17 }, run: { S: 0.55, T: 0.24 } }), sitUp: { pitch: 1.22, y: 0.018, tail: 1.22 }, alertNeck: 0.1, restY: 0.06, graze: { head: -0.6, y: 0.006, bend: 0.01, pitch: -0.1 }, tailRest: 0.0, swish: 0.6 } });
 
 // rabbit
-register('rabbit', { height: 0.3, length: 0.38, width: 0.14, label: 'Rabbit', tags: ['rabbit', 'mammal', 'forest'], interest: 0.75, k: 0.014, s: 0.008, size: 0.17, lidDir: [0.25, 0.1, 1], tint: 0.08,
+register('rabbit', { height: 0.3, length: 0.38, width: 0.14, label: '토끼', tags: ['rabbit', 'mammal', 'forest'], interest: 0.75, k: 0.014, s: 0.008, size: 0.17, lidDir: [0.25, 0.1, 1], tint: 0.08,
   coat: { pattern: 'plain', fur: 0.011, furFine: 0.95, hairScale: 34, hairLen: 0.003, iris: 0x3a2010, irisEdge: 0x120804, pupilSize: 0.55, rim: 1.6, sheen: 1, hairBump: 0.6, inks: [[[0.196, 0.166, 0], [0.19, 0.157, 0.004], 0.0016, 0x2a1512, 0.85, 0.001], [[0.19, 0.157, 0.003], [0.172, 0.155, 0.013], 0.0013, 0x2a1512, 0.7, 0.0008]] },
   sculpt: (S, B, H, rng) => {
     const e: P3 = [0.158, 0.194, 0.0185]; buildQuad(S, B, { k: 0.026, j: { body: [0, 0.105], hips: [-0.07, 0.115], chest: [0.05, 0.11], belly: [-0.01, 0.085], neck: [[0.09, 0.135], [0.105, 0.155]], head: [0.122, 0.175], jaw: [0.145, 0.166], ear: [0.118, 0.212, 0.012], eye: e, tail: [[-0.148, 0.08], [-0.165, 0.085]],
@@ -30,7 +30,7 @@ register('rabbit', { height: 0.3, length: 0.38, width: 0.14, label: 'Rabbit', ta
   }, rig: { neck: names('neck', 2), tail: names('tail', 2), legs: LEGS.hare, muzzle: [0.195, 0.158], gaits: { walk: { T: 0.62, S: 0.27, drop: -0.006, duty: 0.55, ph: [0.42, 0.5, 0, 0.03], lift: 0.035, liftH: 0.045, fold: 0.7, foldH: 0.3, bob: 0.02, bobPh: 0.45, bobN: 1, pitch: 0.06, pitchPh: 0.05, flex: 0.18, flexPh: 0.1, roll: 0.9 }, run: { T: 0.32, S: 1.1, drop: -0.03, duty: 0.22, ph: [0.42, 0.52, 0, 0.03], lift: 0.06, liftH: 0.07, fold: 1, foldH: 0.7, bob: 0.05, bobPh: 0.3, pitch: 0.07, pitchPh: 0.2, flex: 0.26, flexPh: 0.12, roll: 1.1, ch: 0.05 } }, sitUp: { pitch: 0.85, y: 0.045 }, alertNeck: 0.1, earAlert: 0.2, restY: 0.028, restNeck: 0, graze: { head: -0.35, y: 0.008, pitch: -0.1 }, drink: { head: -0.35, y: 0.0, pitch: -0.12, bend: 0.01 }, chew: true, swish: 0.4 } });
 
 // red squirrel
-register('squirrel', { height: 0.2, length: 0.24, width: 0.09, label: 'Red squirrel', tags: ['squirrel', 'mammal', 'forest'], interest: 0.85, k: 0.009, s: 0.0055, size: 0.12, lidDir: [0.35, 0.15, 1], tint: 0.07,
+register('squirrel', { height: 0.2, length: 0.24, width: 0.09, label: '청서', tags: ['squirrel', 'mammal', 'forest'], interest: 0.85, k: 0.009, s: 0.0055, size: 0.12, lidDir: [0.35, 0.15, 1], tint: 0.07,
   coat: { pattern: 'plain', fur: 0.0075, furFine: 0.95, hairScale: 46, hairLen: 0.0022, iris: 0x140a06, irisEdge: 0x050302, pupilSize: 0.7, rim: 1.8, sheen: 1, hairBump: 0.5, inks: [[[0.134, 0.09, 0], [0.12, 0.088, 0.008], 0.001, 0x1a0e0a, 0.8, 0.0006]] }, cards: { rim: 2 },
   sculpt: (S, B, H, rng) => {
     const e: P3 = [0.111, 0.1105, 0.0125]; buildQuad(S, B, { k: 0.015, j: { body: [0, 0.06], hips: [-0.045, 0.062], chest: [0.032, 0.066], belly: [-0.008, 0.05], neck: [[0.06, 0.08], [0.072, 0.09]], head: [0.083, 0.1], jaw: [0.1, 0.095], ear: [0.088, 0.119, 0.0095], eye: e, tail: [[-0.078, 0.05], [-0.1, 0.075], [-0.108, 0.115], [-0.105, 0.155], [-0.12, 0.185]],

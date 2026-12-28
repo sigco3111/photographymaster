@@ -38,6 +38,7 @@ const VERB: Record<string, string> = { is: 'are', was: 'were', has: 'have', does
 /** subjects that come in the plural: "paper lanterns", "daisies by the path" */
 export const plural = (n: string) => { const w = n.split(/,| (?:by|on|in|at|from|with|under|of|over|across|reading|plating)\b/)[0].trim(); return /s$/.test(w) && !/(ss|us|is|’s|'s)$/.test(w); };
 /** a subject's label as it reads after "the" */
+export const josa = (w: string, pair: string) => { const [a, b] = pair.split('/'); const t = w.trim(); const c = t.charCodeAt(t.length - 1); if (!(c >= 0xac00 && c <= 0xd7a3)) return w + a; const jong = (c - 0xac00) % 28; if (a === '으로' && jong === 8) return w + b; return w + (jong ? a : b); };
 export const noun = (label: string) => { if (/^[A-Z][a-z’']+ [A-Z][a-z]+ [a-z]/.test(label) || /^(The )?[A-Z][a-z’']+( [A-Z][a-z’']+)+$/.test(label)) return label.replace(/^The /, ''); /* a name of its own keeps its capitals */ const l = label.toLowerCase(), t = /, the (.+)$/.exec(l); return t ? t[1] : l === 'waiting for the bus' ? '버스 정류장에 있는 사람' : l.replace(/^the /, ''); };
 /** actions named by a verb */
 export const nounOf = (a: string) => ({ celebrate: 'celebration', photograph: 'shot', present: 'presentation', laugh: 'laugh', '날아오르다': '날아오르다', '빛 속으로 들어서다': '빛 속으로 들어서다' } as Record<string, string>)[a] ?? a;
@@ -86,121 +87,121 @@ export const isFlowing = (h: SubjectHit) => h.tags.some(t => FLOWING.includes(t)
 // ---------- subject ----------
 /** Is a subject with this tag in the picture, well enough? */
 export function hasTag(m: PhotoMeta, tag: Tag, o: TagOpts = {}): CheckResult & { hit?: SubjectHit } {
-  const hs = withTag(m, tag); if (!hs.length) return no(`I can't find the ${o.name ?? nice(tag)} in this frame. Point the camera that way and try again.`);
+  const hs = withTag(m, tag); if (!hs.length) return no(`이 화면에서 ${o.name ?? nice(tag)}을(를) 찾지 못했습니다. 카메라를 그쪽으로 돌려 다시 찍으세요.`);
   let first: (CheckResult & { hit?: SubjectHit }) | null = null;
   for (const h of hs) { const r = { ...judge(m, h, o, o.name ?? noun(h.label)), hit: h }; if (r.ok) return r; first ??= r; } return first!;
 }
 function judge(m: PhotoMeta, h: SubjectHit, o: TagOpts, n: string): CheckResult {
-  if (h.occlusion > (o.maxOcclusion ?? 0.6)) return no(o.maxDistance && h.distance > o.maxDistance * 1.5 ? `The ${n} is ${Math.round(h.distance)} m away, behind other things. Walk in to ${o.maxDistance} m or less.` : `Something is blocking the ${n}. Take a step to the side for a clear view.`);
-  if (h.inFrame < (o.inFrame ?? 0.5) && h.inFrame > 0.6) return no(`The ${n} is a little too tight. Leave some room around it, on every side.`); if (h.inFrame < (o.inFrame ?? 0.5)) return no(`The ${n} is mostly cut off by the edge. Zoom out or step back to show more.`);
-  if (o.minCoverage && h.coverage < o.minCoverage) return no(pct(h.coverage) === pct(o.minCoverage) ? `The ${n} is only just too small. Go a little closer or zoom in a touch.` : `The ${n} fills ${pct(h.coverage)} of the frame. Get closer or zoom in until it fills at least ${pct(o.minCoverage)}.`);
-  if (o.maxCoverage && h.coverage > o.maxCoverage) return no(`The ${n} fills ${pct(h.coverage)} of the frame. Step back or go wider and let the place breathe (under ${pct(o.maxCoverage)}).`);
-  if (o.minDistance && h.distance < o.minDistance) return no(`You are ${h.distance.toFixed(1)} m from the ${n}. Give it at least ${o.minDistance} m of space.`);
-  if (o.maxDistance && h.distance > o.maxDistance) return no(`You are ${h.distance.toFixed(1)} m from the ${n}. Walk in to ${o.maxDistance} m or less.`);
-  if (o.facing != null && h.facing < o.facing) return no(`The ${n} is looking away. Wait for the face to turn towards you, or move around.`);
+  if (h.occlusion > (o.maxOcclusion ?? 0.6)) return no(o.maxDistance && h.distance > o.maxDistance * 1.5 ? `${josa(n,'이/가')} ${Math.round(h.distance)}m 떨어져 있고 다른 것에 가려져 있습니다. ${o.maxDistance}m 이내로 들어가세요.` : `${josa(n,'을/를')} 가리는 것이 있습니다. 한 걸음 옆으로 비키면 잘 보입니다.`);
+  if (h.inFrame < (o.inFrame ?? 0.5) && h.inFrame > 0.6) return no(`${josa(n,'이/가')} 조금 꽉 찼습니다. 사방에 여백을 두세요.`); if (h.inFrame < (o.inFrame ?? 0.5)) return no(`${josa(n,'이/가')} 가장자리에서 대부분 잘렸습니다. 줌을 넓히거나 물러나 더 담으세요.`);
+  if (o.minCoverage && h.coverage < o.minCoverage) return no(pct(h.coverage) === pct(o.minCoverage) ? `${josa(n,'이/가')} 아주 조금 작습니다. 조금 더 가까이 가거나 살짝 당기세요.` : `${josa(n,'이/가')} 화면의 ${pct(h.coverage)}를 채웁니다. 최소 ${pct(o.minCoverage)}가 되도록 가까이 가거나 당기세요.`);
+  if (o.maxCoverage && h.coverage > o.maxCoverage) return no(`${josa(n,'이/가')} 화면의 ${pct(h.coverage)}를 채웁니다. 물러나거나 넓게 잡아 장소가 숨 쉬게 하세요 (${pct(o.maxCoverage)} 미만).`);
+  if (o.minDistance && h.distance < o.minDistance) return no(`${n}까지 ${h.distance.toFixed(1)}m입니다. 최소 ${o.minDistance}m 거리를 두세요.`);
+  if (o.maxDistance && h.distance > o.maxDistance) return no(`${n}까지 ${h.distance.toFixed(1)}m입니다. ${o.maxDistance}m 이내로 들어가세요.`);
+  if (o.facing != null && h.facing < o.facing) return no(`${josa(n,'이/가')} 다른 곳을 봅니다. 얼굴이 이쪽으로 돌아오길 기다리거나 자리를 옮기세요.`);
   if (o.sharp) { const r = sharp(m, h, typeof o.sharp === 'number' ? o.sharp : undefined, n); if (!r.ok) return r; }
-  return ok(o.sharp ? `The ${n} is clear and sharp.` : `The ${n} is right there in the frame.`);
+  return ok(o.sharp ? `${josa(n,'이/가')} 또렷하고 선명합니다.` : `${josa(n,'이/가')} 화면 안에 제대로 들어왔습니다.`);
 }
 /** Is this hit sharp? Default limit 5 px (on a 1000px-high frame). Explains which kind of blur is to blame. */
 export function sharp(m: PhotoMeta, h: SubjectHit | undefined, max = 5, name?: string): CheckResult {
   if (!h) return no('초점을 맞출 분명한 피사체가 없습니다.'); const n = name ?? noun(h.label), mo = h.motionPx, sh = m.shakePx, c = h.cocPx;
-  if (Math.hypot(Math.max(0, c - 0.6), mo, sh) <= max) return ok(`The ${n} is sharp.`);
-  if (c >= mo && c >= sh) return no(`The ${n} is out of focus: you focused at ${m.focusDistance.toFixed(1)} m and it stands at ${h.distance.toFixed(1)} m. Put the focus point on it.`);
-  if (mo >= sh) return no(`The ${n} moved ${Math.round(mo)} px during ${fmtShutter(m.shutter)}. Use a faster shutter, or pan along with it.`);
-  return no(`Your hands moved during ${fmtShutter(m.shutter)}. Press 7 for the tripod, or pick a faster shutter.`);
+  if (Math.hypot(Math.max(0, c - 0.6), mo, sh) <= max) return ok(`${josa(n,'이/가')} 선명합니다.`);
+  if (c >= mo && c >= sh) return no(`${josa(n,'은/는')} 초점이 맞지 않았습니다. ${m.focusDistance.toFixed(1)}m에 초점을 맞췄는데 ${h.distance.toFixed(1)}m에 있습니다. 초점을 그쪽으로 옮기세요.`);
+  if (mo >= sh) return no(`${josa(n,'이/가')} ${fmtShutter(m.shutter)} 동안 ${Math.round(mo)}px 움직였습니다. 셔터를 빠르게 하거나 함께 패닝하세요.`);
+  return no(`${fmtShutter(m.shutter)} 동안 손이 흔들렸습니다. 7을 눌러 삼각대를 쓰거나 셔터를 빠르게 하세요.`);
 }
 /** "3 zebras", "2 people": the name of what was counted */
 const many = (w: string, n: number) => n === 1 ? w : /(s|x|ch|sh)$/.test(w) ? (/(us|ss|x|ch|sh)$/.test(w) ? w + 'es' : w) : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w === 'person' ? 'people' : /people|children|men|women|crowd$/.test(w) ? w : w + 's';
 /** At least n subjects with the tag, reasonably visible. */
 export function count(m: PhotoMeta, tag: Tag, n: number, o: TagOpts = {}): CheckResult {
   const c = withTag(m, tag).filter(h => judge(m, h, { inFrame: 0.6, minCoverage: 0.001, ...o }, '').ok).length;
-  return c >= n ? ok(`${c} ${many(nice(tag), c)} together in one picture.`) : no(c ? `I count ${c} clear ${nice(tag)}${c > 1 ? ' subjects' : ''}; this one needs ${n}. Step back or wait for them to come together.` : `I can't see a clear ${nice(tag)} yet. You need ${n} in one frame.`);
+  return c >= n ? ok(`한 화면에 ${nice(tag)} ${c}개가 함께 있습니다.`) : no(c ? `${nice(tag)} ${c}개가 또렷하게 보입니다. 이 미션은 ${n}개가 필요합니다. 물러나거나 다 같이 모이길 기다리세요.` : `아직 또렷한 ${nice(tag)}이(가) 보이지 않습니다. 한 화면에 ${n}개가 필요합니다.`);
 }
 /** A subject (optionally limited by tag) is doing `name` with intensity >= min. name may be a RegExp or a list. */
 export function action(m: PhotoMeta, name: string | string[] | RegExp, min = 0.6, tag?: Tag): CheckResult & { hit?: SubjectHit } {
-  const t = (a: string) => name instanceof RegExp ? name.test(a) : list(name).includes(a); const label = name instanceof RegExp ? '동작' : `the ${nounOf(nice(name))}`;
+  const t = (a: string) => name instanceof RegExp ? name.test(a) : list(name).includes(a); const label = name instanceof RegExp ? '동작' : `${nounOf(nice(name))}`;
   const hs = m.hits.filter(h => h.action && t(h.action) && h.occlusion < 0.7 && h.inFrame > 0.4 && (!tag || matches(h, tag))).sort((a, b) => b.actionIntensity - a.actionIntensity); const h = hs[0];
-  if (!h && tag && m.hits.some(q => q.action && t(q.action) && q.occlusion < 0.7 && q.coverage > 0.004)) return no(`Somebody else in the picture is doing that. This one asks for the ${nice(tag)}.`);
-  if (!h) return { ...no(`${cap(label)} isn't happening in this frame. Watch the rhythm and wait for it.`), hit: tag ? withTag(m, tag)[0] : undefined /* the other checks still talk about who is in the picture */ }; if (h.actionIntensity < min) return { ...no(`Close! ${cap(label)} was not at its peak. ${(h.trend ?? 0) > 0.004 ? '조금 일렀습니다. 한 박자 기다리세요.' : (h.trend ?? 0) < -0.004 ? '조금 늦었습니다. 다음엔 더 일찍 누르세요.' : '리듬을 보고 다시 해보세요.'}`), hit: h };
-  return { ...ok(`You caught ${label} at its peak.`), hit: h };
+  if (!h && tag && m.hits.some(q => q.action && t(q.action) && q.occlusion < 0.7 && q.coverage > 0.004)) return no(`화면의 다른 대상이 그 동작을 하고 있습니다. 이 미션은 ${nice(tag)}을(를) 원합니다.`);
+  if (!h) return { ...no(`이 화면에서는 ${label}이(가) 일어나지 않습니다. 리듬을 보고 기다리세요.`), hit: tag ? withTag(m, tag)[0] : undefined /* the other checks still talk about who is in the picture */ }; if (h.actionIntensity < min) return { ...no(`Close! ${cap(label)} was not at its peak. ${(h.trend ?? 0) > 0.004 ? '조금 일렀습니다. 한 박자 기다리세요.' : (h.trend ?? 0) < -0.004 ? '조금 늦었습니다. 다음엔 더 일찍 누르세요.' : '리듬을 보고 다시 해보세요.'}`), hit: h };
+  return { ...ok(`${label}의 정점을 잡았습니다.`), hit: h };
 }
 
 // ---------- technique ----------
 const mainOf = (m: PhotoMeta, tag?: Tag) => tag ? best(m, tag) : m.hits.find(h => h.occlusion < 0.7 && h.inFrame > 0.4) ?? m.hits[0];
 /** Subject sharp, background streaking. */
 export function panning(m: PhotoMeta, tag?: Tag, minSweep = 12): CheckResult {
-  const h = mainOf(m, tag); if (!h) return no('패닝에는 움직이는 피사체가 필요합니다. 찾아서 따라가세요.'); if (m.shutter < 1 / 200) return no(`${fmtShutter(m.shutter)} freezes everything. For a pan, try 1/60 or 1/30 s and follow the subject.`); if (m.shutter > 0.6) return no(`${fmtShutter(m.shutter)} is too long to hold a pan. Try 1/30 s.`);
-  const sweep = m.panPx ?? panSweep(m, h); if (sweep < 5) return no(m.locked ? `You are locked on, but the ${noun(h.label)} hardly moved across the picture. Wait until it passes you from side to side.` : STILL);
-  if (h.motionPx > panSlack(sweep)) return no(`The ${noun(h.label)} smeared by ${Math.round(h.motionPx)} px. ${m.locked ? '고정되어 있으니 몇 장 더 찍으세요. 패닝은 대부분 실패합니다.' : 'Shift를 눌러 고정하고 화면이 따라 돌게 하거나, 속도를 맞추고 셔터 후에도 계속 움직이세요.'}`);
-  return sweep >= minSweep ? ok('제대로 된 패닝입니다. 피사체는 선명하고 배경은 끌립니다.') : no(`Good swing, but ${fmtShutter(m.shutter)} was too short to streak the background. Slow down to ${fmtShutter(Math.min(1 / 8, m.shutter * Math.max(1.6, minSweep * 1.2 / sweep)))}, or get closer.`);
+  const h = mainOf(m, tag); if (!h) return no('패닝에는 움직이는 피사체가 필요합니다. 찾아서 따라가세요.'); if (m.shutter < 1 / 200) return no(`${fmtShutter(m.shutter)}은(는) 모든 것을 멈춥니다. 패닝은 1/60이나 1/30초로 피사체를 따라가 보세요.`); if (m.shutter > 0.6) return no(`${fmtShutter(m.shutter)}은(는) 패닝을 유지하기에 너무 깁니다. 1/30초를 써 보세요.`);
+  const sweep = m.panPx ?? panSweep(m, h); if (sweep < 5) return no(m.locked ? `고정은 했지만 ${noun(h.label)}이(가) 화면을 거의 가로지르지 않았습니다. 좌우로 지나갈 때까지 기다리세요.` : STILL);
+  if (h.motionPx > panSlack(sweep)) return no(`${noun(h.label)}이(가) ${Math.round(h.motionPx)}px 번졌습니다. ${m.locked ? '고정되어 있으니 몇 장 더 찍으세요. 패닝은 대부분 실패합니다.' : 'Shift를 눌러 고정하고 화면이 따라 돌게 하거나, 속도를 맞추고 셔터 후에도 계속 움직이세요.'}`);
+  return sweep >= minSweep ? ok('제대로 된 패닝입니다. 피사체는 선명하고 배경은 끌립니다.') : no(`좋은 움직임이지만 ${fmtShutter(m.shutter)}은(는) 배경을 끌기엔 너무 짧았습니다. ${fmtShutter(Math.min(1 / 8, m.shutter * Math.max(1.6, minSweep * 1.2 / sweep)))}(으)로 늦추거나 더 가까이 가세요.`);
 }
 /** Fast enough shutter AND the subject shows no motion. */
 export function frozen(m: PhotoMeta, slowest = 1 / 500, tag?: Tag): CheckResult {
-  if (m.shutter > slowest * 1.06) return no(`${fmtShutter(m.shutter)} is a little slow to freeze this. Try ${fmtShutter(slowest)} or faster.`); const h = mainOf(m, tag); if (!h) return no('이 화면에는 아직 멈출 사람이 없습니다.');
-  return h.motionPx <= 3.5 ? ok(`Frozen solid at ${fmtShutter(m.shutter)}.`) : no(`The ${noun(h.label)} still moved ${Math.round(h.motionPx)} px. Go faster than ${fmtShutter(m.shutter)}.`);
+  if (m.shutter > slowest * 1.06) return no(`${fmtShutter(m.shutter)}은(는) 이 동작을 멈추기엔 조금 느립니다. ${fmtShutter(slowest)} 이상을 쓰세요.`); const h = mainOf(m, tag); if (!h) return no('이 화면에는 아직 멈출 사람이 없습니다.');
+  return h.motionPx <= 3.5 ? ok(`${fmtShutter(m.shutter)}에서 완전히 멈췄습니다.`) : no(`${noun(h.label)}이(가) ${Math.round(h.motionPx)}px 움직였습니다. ${fmtShutter(m.shutter)}보다 빠르게 하세요.`);
 }
 export function longExposure(m: PhotoMeta, min = 0.5, maxShake = 6): CheckResult {
-  if (m.shutter < min * 0.95) return no(`${fmtShutter(m.shutter)} is too short for the movement to flow. Try ${fmtShutter(min)} or longer.`);
-  return m.shakePx <= maxShake ? ok(`${fmtShutter(m.shutter)} of time in one picture, held steady.`) : no('시간이 흐르게 했지만 손도 흘렀습니다. 7을 눌러 삼각대를 쓰세요.');
+  if (m.shutter < min * 0.95) return no(`${fmtShutter(m.shutter)}은(는) 흐름을 만들기엔 너무 짧습니다. ${fmtShutter(min)} 이상을 쓰세요.`);
+  return m.shakePx <= maxShake ? ok(`한 장에 ${fmtShutter(m.shutter)}의 시간을 담았고, 흔들리지 않았습니다.`) : no('시간이 흐르게 했지만 손도 흘렀습니다. 7을 눌러 삼각대를 쓰세요.');
 }
 /** Shutter between two limits, inclusive. */
-export const shutterBetween = (m: PhotoMeta, fast: number, slow: number): CheckResult => m.shutter < fast * 0.94 ? no(`${fmtShutter(m.shutter)} is too fast here. Try between ${fmtShutter(slow)} and ${fmtShutter(fast)}.`) : m.shutter > slow * 1.06 ? no(`${fmtShutter(m.shutter)} is too slow here. Try between ${fmtShutter(slow)} and ${fmtShutter(fast)}.`) : ok(`${fmtShutter(m.shutter)} was the right call.`);
-export const apertureAtMost = (m: PhotoMeta, n: number): CheckResult => m.aperture <= n * 1.04 ? ok(`${fNo(m.aperture)} did its job.`) : no(`${fNo(m.aperture)} is too closed for this. Open up to f/${n} or wider.`);
-export const apertureAtLeast = (m: PhotoMeta, n: number): CheckResult => m.aperture >= n * 0.96 ? ok(`${fNo(m.aperture)} did its job.`) : no(`${fNo(m.aperture)} is too open for this. Set f/${n} or a higher number.`);
+export const shutterBetween = (m: PhotoMeta, fast: number, slow: number): CheckResult => m.shutter < fast * 0.94 ? no(`${fmtShutter(m.shutter)}은(는) 여기서 너무 빠릅니다. ${fmtShutter(slow)}에서 ${fmtShutter(fast)} 사이를 쓰세요.`) : m.shutter > slow * 1.06 ? no(`${fmtShutter(m.shutter)}은(는) 여기서 너무 느립니다. ${fmtShutter(slow)}에서 ${fmtShutter(fast)} 사이를 쓰세요.`) : ok(`${fmtShutter(m.shutter)}이(가) 맞는 선택이었습니다.`);
+export const apertureAtMost = (m: PhotoMeta, n: number): CheckResult => m.aperture <= n * 1.04 ? ok(`${fNo(m.aperture)}이(가) 제 몫을 했습니다.`) : no(`${fNo(m.aperture)}은(는) 여기엔 너무 조였습니다. f/${n} 이하로 여세요.`);
+export const apertureAtLeast = (m: PhotoMeta, n: number): CheckResult => m.aperture >= n * 0.96 ? ok(`${fNo(m.aperture)}이(가) 제 몫을 했습니다.`) : no(`${fNo(m.aperture)}은(는) 여기엔 너무 열렸습니다. f/${n} 이상으로 조이세요.`);
 /** Real background separation (works for any sensor): distant background blurred by >= px. */
 /** nothing left to open on this lens at this zoom */
 const wideOpen = (m: PhotoMeta) => { const l = LENSES.find(q => q.id === m.lensId); return !!l && m.aperture <= widest(l, m.focal) * 1.04; };
-export function shallow(m: PhotoMeta, px = 16): CheckResult { const b = backgroundBlurPx(m); return b >= px ? ok('배경이 아름답게 녹아내립니다.') : no(`The background is still busy at ${fNo(m.aperture)}. ${wideOpen(m) ? '이 렌즈는 더 열리지 않습니다. F 값이 낮은 렌즈나 더 긴 렌즈를 쓰거나 피사체에 가까이 가세요.' : 'F 값을 낮추거나, 더 긴 렌즈를 쓰거나, 피사체에 가까이 가세요.'}`); }
+export function shallow(m: PhotoMeta, px = 16): CheckResult { const b = backgroundBlurPx(m); return b >= px ? ok('배경이 아름답게 녹아내립니다.') : no(`${fNo(m.aperture)}에서는 배경이 아직 어수선합니다. ${wideOpen(m) ? '이 렌즈는 더 열리지 않습니다. F 값이 낮은 렌즈나 더 긴 렌즈를 쓰거나 피사체에 가까이 가세요.' : 'F 값을 낮추거나, 더 긴 렌즈를 쓰거나, 피사체에 가까이 가세요.'}`); }
 /** Everything from `near` metres to the horizon acceptably sharp. */
 export function deep(m: PhotoMeta, near = 3): CheckResult {
-  const d = depthOfField(m); if (d.far !== Infinity) return no(`Sharpness ends about ${d.far < 10 ? d.far.toFixed(1) : Math.round(d.far)} m away. Use a higher f-number, zoom out, or focus on something about ${d.hyperfocal.toFixed(1)} m away.`);
-  return d.near <= near ? ok('발밑에서 수평선까지 선명합니다.') : no(`Sharpness only starts at ${d.near.toFixed(1)} m. Use a higher f-number, or focus on something about ${d.hyperfocal.toFixed(1)} m away.`);
+  const d = depthOfField(m); if (d.far !== Infinity) return no(`선명한 범위가 약 ${d.far < 10 ? d.far.toFixed(1) : Math.round(d.far)}m에서 끝납니다. F 값을 높이거나, 줌을 넓히거나, 약 ${d.hyperfocal.toFixed(1)}m에 초점을 맞추세요.`);
+  return d.near <= near ? ok('발밑에서 수평선까지 선명합니다.') : no(`선명한 범위가 ${d.near.toFixed(1)}m에서 시작합니다. F 값을 높이거나 약 ${d.hyperfocal.toFixed(1)}m에 초점을 맞추세요.`);
 }
-export const wide = (m: PhotoMeta, max = 35): CheckResult => m.focalEq <= max + 0.8 ? ok(`${Math.round(m.focalEq)}mm takes in the whole scene.`) : no(`You are at ${Math.round(m.focalEq)} mm. ${mm(m).lo > max + 1 ? `This lens goes no wider than ${Math.round(mm(m).lo)}mm: press G and take a wider one (${max}mm or less).` : `Go to ${max}mm or wider and step in.`}`);
-export const tele = (m: PhotoMeta, min = 85): CheckResult => m.focalEq >= min * 0.97 ? ok(`${Math.round(m.focalEq)}mm brought it close.`) : no(`You are at ${Math.round(m.focalEq)} mm. ${mm(m).hi < min * 0.97 ? `This lens ends at ${Math.round(mm(m).hi)}mm: press G and take a longer one (${min}mm or more).` : `Use ${min}mm or longer.`}`);
+export const wide = (m: PhotoMeta, max = 35): CheckResult => m.focalEq <= max + 0.8 ? ok(`${Math.round(m.focalEq)}mm로 장면 전체를 담았습니다.`) : no(`${Math.round(m.focalEq)}mm입니다. ${mm(m).lo > max + 1 ? `이 렌즈는 ${Math.round(mm(m).lo)}mm보다 넓게 못 갑니다. G를 눌러 더 넓은 렌즈(${max}mm 이하)로 바꾸세요.` : `${max}mm 이하로 넓히고 안으로 들어가세요.`}`);
+export const tele = (m: PhotoMeta, min = 85): CheckResult => m.focalEq >= min * 0.97 ? ok(`${Math.round(m.focalEq)}mm로 가까이 당겼습니다.`) : no(`${Math.round(m.focalEq)}mm입니다. ${mm(m).hi < min * 0.97 ? `이 렌즈는 ${Math.round(mm(m).hi)}mm까지입니다. G를 눌러 더 긴 렌즈(${min}mm 이상)로 바꾸세요.` : `${min}mm 이상을 쓰세요.`}`);
 /** Close-up: focused near with the subject large, or a true magnification >= minMag. */
 export function macro(m: PhotoMeta, minMag = 0.15, tag?: Tag): CheckResult {
   const mag = m.focal / Math.max(EPS, m.focusDistance * 1000 - m.focal) * (24 / Math.min(sensorHeight(m), 1e3)); const h = mainOf(m, tag); if (!h) return no('화면을 채울 작은 것을 찾으세요.');
-  return mag >= minMag ? ok('눈이 지나치는 것을 보여줄 만큼 가깝습니다.') : no(`You focused at ${m.focusDistance.toFixed(2)} m. Move in much closer, or use a macro lens.`);
+  return mag >= minMag ? ok('눈이 지나치는 것을 보여줄 만큼 가깝습니다.') : no(`${m.focusDistance.toFixed(2)}m에 초점을 맞췄습니다. 훨씬 가까이 가거나 접사 렌즈를 쓰세요.`);
 }
-export const lowIso = (m: PhotoMeta, max = 400): CheckResult => m.iso <= max * 1.05 ? ok(`ISO ${Math.round(m.iso)} keeps it clean.`) : no(`ISO ${Math.round(m.iso)} is higher than needed. Bring it to ${max} or less.`);
-export const lookIs = (m: PhotoMeta, ids: string[], name: string): CheckResult => ids.includes(m.look) ? ok(`${name} suits it.`) : no(`Switch the picture look to ${name} for this one.`);
+export const lowIso = (m: PhotoMeta, max = 400): CheckResult => m.iso <= max * 1.05 ? ok(`ISO ${Math.round(m.iso)}(으)로 깨끗합니다.`) : no(`ISO ${Math.round(m.iso)}은(는) 필요보다 높습니다. ${max} 이하로 내리세요.`);
+export const lookIs = (m: PhotoMeta, ids: string[], name: string): CheckResult => ids.includes(m.look) ? ok(`${name}이(가) 어울립니다.`) : no(`이 사진은 ${name}(으)로 룩을 바꿔 보세요.`);
 export const mono = (m: PhotoMeta) => lookIs(m, ['mono', 'press400'], '흑백');
 
 // ---------- light & exposure ----------
-export function exposureOk(m: PhotoMeta, tol = 0.8): CheckResult { const e = m.exposureError; return e > tol ? no(`It is about ${e.toFixed(1)} stops too bright. Use a faster shutter, a smaller aperture or a lower ISO.`) : e < -tol ? no(`It is about ${(-e).toFixed(1)} stops too dark. Slow the shutter, open up, or raise ISO.`) : m.clippedHigh > 0.2 ? no(`${pct(m.clippedHigh)} of the frame is pure white. Turn Brightness down a little (comma key).`) : ok('밝기가 맞습니다.'); }
+export function exposureOk(m: PhotoMeta, tol = 0.8): CheckResult { const e = m.exposureError; return e > tol ? no(`약 ${e.toFixed(1)}스톱 밝습니다. 셔터를 빠르게, 조리개를 조이거나, ISO를 낮추세요.`) : e < -tol ? no(`약 ${(-e).toFixed(1)}스톱 어둡습니다. 셔터를 늦추거나, 조리개를 열거나, ISO를 올리세요.`) : m.clippedHigh > 0.2 ? no(`화면의 ${pct(m.clippedHigh)}가 순백입니다. 밝기를 조금 낮추세요 (쉼표 키).`) : ok('밝기가 맞습니다.'); }
 /** Dark subject against a brighter background. Tag optional. */
 export function silhouette(m: PhotoMeta, tag?: Tag): CheckResult {
-  const h = mainOf(m, tag); if (!h || tag && !matches(h, tag)) return no(`I can't find ${tag ? `the ${nice(tag)}` : 'a shape'} against the light.`);
+  const h = mainOf(m, tag); if (!h || tag && !matches(h, tag)) return no(`역광에서 ${tag ? `${nice(tag)}을(를)` : '형체를'} 찾지 못했습니다.`);
   const dark = m.meanLuma < 0.46 && (m.exposureError + m.ev <= -0.6 || m.clippedLow > 0.12); if (!dark) return no('그림자에 아직 디테일이 남아 있습니다. 밝은 하늘에 노출을 맞추세요. 피사체보다 2~3스톱 어둡게.'); if (m.contrast < 0.13) return no('어둡지만 형태를 떼어낼 밝은 배경이 없습니다. 빛을 피사체 뒤에 두세요.');
   return h.coverage < 0.004 ? no('형태가 너무 작습니다. 가까이 가거나 줌인해서 윤곽이 읽히게 하세요.') : ok('깔끔한 실루엣입니다. 형태만 있고 방해가 없습니다.');
 }
 export const isSilhouette = (m: PhotoMeta) => m.exposureError + m.ev <= -0.6 && silhouette(m).ok;
 /** any of the light tags ('golden','backlit','neon'...) on a visible hit */
-export const lit = (m: PhotoMeta, tag: Tag): CheckResult => m.hits.some(h => h.occlusion < 0.7 && matches(h, tag)) ? ok(`Lovely use of ${nice(tag)} light.`) : no(`Look for ${nice(tag)} light on your subject first.`);
+export const lit = (m: PhotoMeta, tag: Tag): CheckResult => m.hits.some(h => h.occlusion < 0.7 && matches(h, tag)) ? ok(`${nice(tag)} 빛을 잘 살렸습니다.`) : no(`먼저 피사체에 ${nice(tag)} 빛이 있는지 보세요.`);
 
 // ---------- composition ----------
 export const portrait = (m: PhotoMeta): CheckResult => m.h > m.w ? ok('세로가 어울립니다.') : no('이 장면은 카메라를 세로로 돌리세요.');
 export const landscape = (m: PhotoMeta): CheckResult => m.w > m.h ? ok('가로가 어울립니다.') : no('이 장면은 카메라를 가로로 두세요.');
-export const level = (m: PhotoMeta, deg = 2.5): CheckResult => Math.abs(m.tilt) * 57.3 <= deg ? ok('완벽한 수평입니다.') : no(`The horizon leans ${Math.round(Math.abs(m.tilt) * 57.3)}°. Level the camera.`);
+export const level = (m: PhotoMeta, deg = 2.5): CheckResult => Math.abs(m.tilt) * 57.3 <= deg ? ok('완벽한 수평입니다.') : no(`수평선이 ${Math.round(Math.abs(m.tilt) * 57.3)}° 기울었습니다. 카메라를 수평으로 맞추세요.`);
 /** the point the eye goes to: face/eye for living things, centre for the rest */
 export const anchor = (h: SubjectHit): [number, number] => h.kind === 'person' || h.kind === 'animal' ? [h.focusX, h.focusY] : [(Math.max(0, h.x) + Math.min(1, h.x + h.w)) / 2, (Math.max(0, h.y) + Math.min(1, h.y + h.h)) / 2];
 export const thirdsDistance = (h: SubjectHit) => { const [x] = anchor(h); return Math.min(Math.abs(x - 1 / 3), Math.abs(x - 2 / 3)); };
-export function thirds(h: SubjectHit | undefined, tol = 0.09): CheckResult { return !h ? no('배치할 분명한 피사체가 없습니다.') : thirdsDistance(h) <= tol ? ok('삼분할 지점에 정확히 놓였습니다.') : no(`Place the ${noun(h.label)} on one of the vertical grid lines, a third from the edge.`); }
-export function centred(h: SubjectHit | undefined, tol = 0.06): CheckResult { return !h ? no('중앙에 둘 분명한 피사체가 없습니다.') : Math.abs(anchor(h)[0] - 0.5) <= tol ? ok('확신 있게 중앙에 놓였습니다.') : no(`This one wants symmetry. Put the ${noun(h.label)} right in the middle.`); }
+export function thirds(h: SubjectHit | undefined, tol = 0.09): CheckResult { return !h ? no('배치할 분명한 피사체가 없습니다.') : thirdsDistance(h) <= tol ? ok('삼분할 지점에 정확히 놓였습니다.') : no(`${noun(h.label)}을(를) 가장자리에서 3분의 1 지점의 세로 격자선에 놓으세요.`); }
+export function centred(h: SubjectHit | undefined, tol = 0.06): CheckResult { return !h ? no('중앙에 둘 분명한 피사체가 없습니다.') : Math.abs(anchor(h)[0] - 0.5) <= tol ? ok('확신 있게 중앙에 놓였습니다.') : no(`이 사진은 대칭이 어울립니다. ${noun(h.label)}을(를) 정확히 가운데에 두세요.`); }
 /** negative space: subject small but visible */
-export const negativeSpace = (h: SubjectHit | undefined, max = 0.06): CheckResult => !h ? no('아직 분명한 피사체가 없습니다.') : h.coverage <= max ? ok('그 여백이 피사체를 더 중요하게 만듭니다.') : no(`Go wider or step back: leave far more empty space around the ${noun(h.label)}.`);
+export const negativeSpace = (h: SubjectHit | undefined, max = 0.06): CheckResult => !h ? no('아직 분명한 피사체가 없습니다.') : h.coverage <= max ? ok('그 여백이 피사체를 더 중요하게 만듭니다.') : no(`넓게 잡거나 물러나세요. ${noun(h.label)} 주위에 여백을 훨씬 많이 두세요.`);
 /** both tags in the same frame, both readable */
 export const together = (m: PhotoMeta, a: Tag, b: Tag, o: TagOpts = {}): CheckResult => all(hasTag(m, a, o), hasTag(m, b, o));
 
 // ---------- combine ----------
-export const scoreAtLeast = (s: PhotoScore, n: number): CheckResult => s.total >= n ? ok(`${s.total} points, well above the bar.`) : no(`It has everything asked for, but the picture scores ${s.total}. Polish it to ${n} or more.`);
+export const scoreAtLeast = (s: PhotoScore, n: number): CheckResult => s.total >= n ? ok(`${s.total}점, 기준을 넉넉히 넘었습니다.`) : no(`요구한 것은 다 담았지만 점수는 ${s.total}입니다. ${n}점 이상으로 다듬어 보세요.`);
 /** plain condition with your own words */
 export const when = (cond: boolean, fail: string, praise = '좋은 감각입니다.'): CheckResult => cond ? ok(praise) : no(fail);
-export function all(...r: CheckResult[]): CheckResult { const parts = r.flatMap(x => x.parts ?? [{ ok: x.ok, why: x.why }]); const f = r.find(x => !x.ok); if (f) return { ...no(f.why), parts }; const p = [...new Set(r.map(x => x.why))]; return { ...ok(p.length > 2 ? `${p[0]} ${p[p.length - 1]}` : p.join(' ') || 'Well done.'), parts }; }
+export function all(...r: CheckResult[]): CheckResult { const parts = r.flatMap(x => x.parts ?? [{ ok: x.ok, why: x.why }]); const f = r.find(x => !x.ok); if (f) return { ...no(f.why), parts }; const p = [...new Set(r.map(x => x.why))]; return { ...ok(p.length > 2 ? `${p[0]} ${p[p.length - 1]}` : p.join(' ') || '잘했습니다.'), parts }; }
 /** What a photo has and what it still misses for a mission. While the subject itself is missing, the rest would only confuse. */
 export function ticks(r: CheckResult): Tick[] {
   const p = r.parts?.length ? r.parts : [{ ok: r.ok, why: r.why }]; if (!p[0].ok && /can.t (find|see)|there is no|isn.t happening/i.test(p[0].why)) return [p[0]];
   const seen = new Set<string>(), out = p.filter(x => x.why && x.why !== '좋은 감각입니다.' && !seen.has(x.why) && !!seen.add(x.why)); return [...out.filter(x => !x.ok), ...out.filter(x => x.ok)];
 }
-export function any(...r: CheckResult[]): CheckResult { const g = r.find(x => x.ok); return g ? ok(g.why) : no(r.length > 1 ? r.map(x => x.why.replace(/\.$/, '')).join(', or: ') + '.' : r[0]?.why ?? 'Not quite yet.'); }
+export function any(...r: CheckResult[]): CheckResult { const g = r.find(x => x.ok); return g ? ok(g.why) : no(r.length > 1 ? r.map(x => x.why.replace(/\.$/, '')).join(', 또는: ') + '.' : r[0]?.why ?? '아직 조금 부족합니다.'); }

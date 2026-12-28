@@ -10,75 +10,75 @@ const seen = (h: SubjectHit) => h.occlusion < 0.6 && h.inFrame > 0.45;
 const offset = (m: PhotoMeta) => m.exposureError + m.ev; const st = (v: number) => `${v > 0 ? '+' : ''}${v.toFixed(1)}`;
 /** light behind the couple: the low sun or the bright pond, and a deliberate plus on the dial */
 function backlit(m: PhotoMeta): CheckResult {
-  const h = best(m, 'couple'); if (!h) return no('The couple is not in the frame.'); const sun = m.hits.find(q => q.id === 'sun'), pond = m.hits.find(q => q.id === 'pond' || q.id === 'willow');
-  if (!sun && !pond) return no('The light is not behind them yet. Walk round to the east side, away from the water, until the sun and the pond sit behind the couple.');
-  const e = offset(m); if (e < 0.25) return no(`The meter saw a bright sky and made their faces dark (${st(e)} EV). Set Brightness to about +1.`); if (e > 2.3) return no(`${st(e)} EV burns the evening away. +1 is usually enough.`); return ok('The light glows around them and they still have detail. That is what plus one is for.');
+  const h = best(m, 'couple'); if (!h) return no('신랑 신부가 화면에 없습니다.'); const sun = m.hits.find(q => q.id === 'sun'), pond = m.hits.find(q => q.id === 'pond' || q.id === 'willow');
+  if (!sun && !pond) return no('아직 빛이 두 사람 뒤에 있지 않습니다. 물에서 멀어져 동쪽으로 돌아 해와 연못이 두 사람 뒤에 오게 하세요.');
+  const e = offset(m); if (e < 0.25) return no(`노출계가 밝은 하늘을 보고 얼굴을 어둡게 만들었습니다(${st(e)} EV). 밝기를 +1쯤으로 두세요.`); if (e > 2.3) return no(`${st(e)} EV는 저녁을 태워 버립니다. 보통 +1이면 충분합니다.`); return ok('빛이 두 사람을 감싸고 얼굴에는 결이 남았습니다. +1은 이런 때 쓰는 값입니다.');
 }
 /** any relative who is clearly in the picture at the height of a tear or a laugh */
-function peak(m: PhotoMeta): CheckResult { const h = withTag(m, 'reaction').filter(q => q.coverage > 0.05 && q.occlusion < 0.6 && q.inFrame > 0.18 && blurPx(q) < 6 && /tears|laughing/.test(q.action ?? '')).sort((a, b) => b.actionIntensity - a.actionIntensity)[0]; return !h || h.actionIntensity < 0.1 ? no('A calm, polite face. Stay on it: the tear comes near the end of the vows, the laugh with the joke in the speech.') : h.actionIntensity < 0.65 ? no('Nearly. The feeling was still building, or already fading. Wait half a second longer next time.') : ok(h.action === 'happy_tears' ? 'That tear is worth more than any group photo.' : 'A real laugh, not a smile for the camera.'); }
+function peak(m: PhotoMeta): CheckResult { const h = withTag(m, 'reaction').filter(q => q.coverage > 0.05 && q.occlusion < 0.6 && q.inFrame > 0.18 && blurPx(q) < 6 && /tears|laughing/.test(q.action ?? '')).sort((a, b) => b.actionIntensity - a.actionIntensity)[0]; return !h || h.actionIntensity < 0.1 ? no('차분하고 예의 있는 얼굴입니다. 계속 지켜보세요. 눈물은 서약 끝에, 웃음은 축사 농담에 옵니다.') : h.actionIntensity < 0.65 ? no('거의 다 왔습니다. 감정이 아직 차오르는 중이거나 이미 지나갔습니다. 다음엔 반 초만 더 기다리세요.') : ok(h.action === 'happy_tears' ? '그 눈물 한 방울이 단체 사진보다 값집니다.' : '카메라를 위한 미소가 아니라 진짜 웃음입니다.'); }
 function wholeRow(m: PhotoMeta): CheckResult {
-  const c = withTag(m, 'toast').filter(h => h.kind === 'person' && seen(h) && h.coverage > 0.004); if (c.length < 5) return no(`I count ${c.length} of the six at the head table. Step back or go wider until at least five are in, faces clear.`);
-  const d = c.map(h => h.distance), a = Math.min(...d), z = Math.max(...d); if (z < a * 1.45) return no('You are square to the table, so everybody is at the same distance. Go to one end and shoot along it: that is the frame with depth.');
-  const s = c.find(h => blurPx(h) > 5.5); return s ? no(`The ${s.label.toLowerCase()} at ${s.distance.toFixed(1)} m is soft. Close down to f/8 and focus a third of the way into the row.`) : ok(`From ${a.toFixed(1)} to ${z.toFixed(1)} m, everybody is sharp.`);
+  const c = withTag(m, 'toast').filter(h => h.kind === 'person' && seen(h) && h.coverage > 0.004); if (c.length < 5) return no(`상석에 여섯 명 중 ${c.length}명이 보입니다. 물러나거나 넓게 잡아 최소 다섯 명의 얼굴이 또렷하게 들어오게 하세요.`);
+  const d = c.map(h => h.distance), a = Math.min(...d), z = Math.max(...d); if (z < a * 1.45) return no('테이블을 정면으로 보고 있어 모두 같은 거리에 있습니다. 한쪽 끝으로 가서 테이블을 따라 찍으세요. 깊이가 있는 화면이 됩니다.');
+  const s = c.find(h => blurPx(h) > 5.5); return s ? no(`${s.distance.toFixed(1)}m에 있는 ${s.label}이(가) 흐립니다. f/8로 조이고 줄의 3분의 1 지점에 초점을 맞추세요.`) : ok(`${a.toFixed(1)}~${z.toFixed(1)}m까지 모두 선명합니다.`);
 }
 function drag(m: PhotoMeta): CheckResult {
-  const h = best(m, 'dancer'); if (!h) return no('The couple is not on the floor in this frame.'); const e = shutterBetween(m, 1 / 30, 1 / 4); if (!e.ok) return e;
-  if (m.shakePx > 7) return no(`The whole room smeared: your hands moved during ${fmtShutter(m.shutter)}. Go wider, crouch, or start at 1/30 s.`); if (h.motionPx < 1.2) return no('They were standing still at that instant. Press while they turn, so that the dress draws the movement.');
-  return h.motionPx > 60 ? no('They dissolved completely. Use a slightly faster shutter, 1/15 to 1/30 s.') : ok('Sharp room, moving dress: you can hear the waltz.');
+  const h = best(m, 'dancer'); if (!h) return no('이 화면에는 두 사람이 무대에 없습니다.'); const e = shutterBetween(m, 1 / 30, 1 / 4); if (!e.ok) return e;
+  if (m.shakePx > 7) return no(`홀 전체가 번졌습니다. ${fmtShutter(m.shutter)} 동안 손이 흔들렸습니다. 넓게 잡거나 몸을 낮추거나, 1/30초로 시작하세요.`); if (h.motionPx < 1.2) return no('그 순간 두 사람은 가만히 서 있었습니다. 도는 순간에 누르면 드레스가 움직임을 그립니다.');
+  return h.motionPx > 60 ? no('완전히 풀렸습니다. 조금 빠른 1/15~1/30초를 쓰세요.') : ok('홀은 선명하고 드레스는 흐릅니다. 왈츠 소리가 들리는 듯합니다.');
 }
-function spotMeter(m: PhotoMeta): CheckResult { const e = offset(m); return e > -0.45 ? no(`At ${st(e)} EV the camera averaged in all that black, and the face burns out. Take a stop or more away.`) : e < -2.7 ? no(`${st(e)} EV loses the face as well. Minus one to minus one and a half will do.`) : ok('Skin tone right, black stays black. You metered the light, not the darkness.'); }
+function spotMeter(m: PhotoMeta): CheckResult { const e = offset(m); return e > -0.45 ? no(`${st(e)} EV에서 카메라가 온통 검은 배경을 평균 내느라 얼굴이 타 버렸습니다. 한 스톱 이상 낮추세요.`) : e < -2.7 ? no(`${st(e)} EV는 얼굴도 잃습니다. -1에서 -1.5면 충분합니다.`) : ok('살색이 맞고 검은색은 검게 남았습니다. 어둠이 아니라 빛에 노출을 맞췄습니다.'); }
 function shapes(m: PhotoMeta): CheckResult {
-  const c = withTag(m, 'silhouette').filter(h => h.occlusion < 0.7); if (c.length < 2) return no('Get behind the crowd: I need raised hands from edge to edge between you and the stage.'); if (!m.hits.some(h => h.id === 'stage' && h.inFrame > 0.75 && h.occlusion < 0.7)) return no('The stage and its beams are cut off. Step back to the mixing desk or go wider.');
-  const e = offset(m); if (e > -0.45) return no(`${st(e)} EV still shows shirts and faces. Underexpose by one or two stops so that the crowd turns into shapes.`); if (e < -3.2) return no('Now even the beams are gone. One stop under is plenty.'); return ok('Black hands, burning beams. No faces needed.');
+  const c = withTag(m, 'silhouette').filter(h => h.occlusion < 0.7); if (c.length < 2) return no('군중 뒤로 가세요. 당신과 무대 사이에 가장자리부터 가장자리까지 손이 올라가야 합니다.'); if (!m.hits.some(h => h.id === 'stage' && h.inFrame > 0.75 && h.occlusion < 0.7)) return no('무대와 빛줄기가 잘렸습니다. 믹싱 데스크까지 물러나거나 넓게 잡으세요.');
+  const e = offset(m); if (e > -0.45) return no(`${st(e)} EV에서도 셔츠와 얼굴이 보입니다. 한두 스톱 낮춰 군중을 형태로 만드세요.`); if (e < -3.2) return no('이제 빛줄기까지 사라졌습니다. 한 스톱이면 충분합니다.'); return ok('검은 손, 타는 빛줄기. 얼굴은 필요 없습니다.');
 }
 function finale(m: PhotoMeta): CheckResult {
-  const c = m.hits.find(h => h.id === 'confetti' && h.inFrame > 0.25), s = m.hits.find(h => h.id === 'sparklers'); if (!c && !s) return no('No confetti and no sparklers in this frame. The cannons fire on the big chorus; the sparklers are lit at the south door just before.');
-  const conf = () => all(when(c!.actionIntensity >= 0.5, 'Too early or too late for the confetti: the cloud is fullest one to three seconds after the bang.', 'The cloud is at its fullest.'), when(m.shutter <= 1 / 235, `At ${fmtShutter(m.shutter)} the paper turns into dashes. 1/250 s or faster hangs it in the air.`, 'Every piece of paper hangs in the air.'), wide(m, 50), exposureOk(m, 1.2)); const exit = () => all(hasTag(m, ['bride', 'groom'], { minCoverage: 0.025, sharp: 6, name: 'couple' }), action(m, 'sparkler_exit', 0.6, ['bride', 'groom']), when(m.shutter >= 1 / 260 && m.shutter <= 1 / 28, m.shutter < 1 / 260 ? `${fmtShutter(m.shutter)} cuts the sparks into dots. Let them draw: 1/60 to 1/125 s.` : `${fmtShutter(m.shutter)} is too slow for people who walk. Try 1/60 s.`, 'The sparks draw short lines and the couple stays sharp.'), exposureOk(m, 1.2)); return c && s ? any(conf(), exit()) : c ? conf() : exit();
+  const c = m.hits.find(h => h.id === 'confetti' && h.inFrame > 0.25), s = m.hits.find(h => h.id === 'sparklers'); if (!c && !s) return no('이 화면엔 색종이도 불꽃도 없습니다. 대포는 큰 후렴에서 터지고, 불꽃은 그 직전 남쪽 문에서 켭니다.');
+  const conf = () => all(when(c!.actionIntensity >= 0.5, '색종이에 너무 이르거나 늦었습니다. 터진 뒤 1~3초에 가장 가득합니다.', '색종이가 가장 가득 찼습니다.'), when(m.shutter <= 1 / 235, `${fmtShutter(m.shutter)}에서는 종이가 선으로 늘어납니다. 1/250초 이상이면 공중에 멈춥니다.`, '종잇조각 하나하나가 공중에 멈췄습니다.'), wide(m, 50), exposureOk(m, 1.2)); const exit = () => all(hasTag(m, ['bride', 'groom'], { minCoverage: 0.025, sharp: 6, name: 'couple' }), action(m, 'sparkler_exit', 0.6, ['bride', 'groom']), when(m.shutter >= 1 / 260 && m.shutter <= 1 / 28, m.shutter < 1 / 260 ? `${fmtShutter(m.shutter)}은(는) 불꽃을 점으로 끊습니다. 선을 긋게 하려면 1/60~1/125초.` : `${fmtShutter(m.shutter)}은(는) 걷는 사람에게 너무 느립니다. 1/60초를 써 보세요.`, '불꽃은 짧은 선을 긋고 두 사람은 선명합니다.'), exposureOk(m, 1.2)); return c && s ? any(conf(), exit()) : c ? conf() : exit();
 }
 
 export const MISSIONS: Mission[] = [
-  { id: 'event-rings', title: 'The small things', xp: 80, article: 'macro', recommended: { focal: [90, 110], aperture: [5.6, 11], shutter: [1 / 250, 1 / 60] },
-    brief: 'Somebody chose every object on the little table behind the glasshouse door. Start with the wedding rings, close enough to count the reflections.',
-    hints: ['The rings are never this quiet again. Photograph them before the guests come in.', 'Enter the glasshouse from the south. The table with the bouquet is on your left. A macro lens gets close enough; a zoom does not.', 'Velmora 100 mm Macro, stand against the table edge about 70 cm away, f/8, focus on the stone. Hold your breath: at this distance every tremble shows. If the candles paint everything orange, press U until white looks white.'],
-    lesson: 'Close up, depth of field is measured in millimetres. Stop down, move your body instead of the focus ring, and let the candles make the background.', target: spot('m-rings'),
-    check: m => all(hasTag(m, 'rings', { inFrame: 0.95, name: 'pair of rings' }), macro(m, 0.14, 'rings'), sharp(m, best(m, 'rings'), 7, 'pair of rings'), exposureOk(m, 1.2)) },
-  { id: 'event-kiss', title: 'You may now', xp: 110, article: 'decisive-moment', recommended: { focal: [50, 135], aperture: [2.8, 5.6], shutter: [1 / 2000, 1 / 250] },
-    brief: 'The kiss under the arch lasts two seconds. Get it at its peak, both of them sharp, nobody in front.',
-    hints: ['Know the programme: rings first, then the officiant steps aside. That step is your cue.', 'Stand in the aisle, low sun behind the arch, both in profile. Focus before it happens and keep the camera up.', 'Aisle, about 4 m from the couple, 50 to 85 mm, f/4, 1/500 s. When the guests jump up, count one and press.'],
-    lesson: 'Weddings do not repeat for you. You get the moment by knowing what comes next, being in position half a minute early, and pressing as it builds, not when it is there.', target: spot('m-kiss'),
+  { id: 'event-rings', title: '작은 것들', xp: 80, article: 'macro', recommended: { focal: [90, 110], aperture: [5.6, 11], shutter: [1 / 250, 1 / 60] },
+    brief: '유리 온실 문 뒤 작은 탁자 위의 물건은 누군가 하나하나 골랐습니다. 결혼반지부터, 반사까지 셀 수 있을 만큼 가까이.',
+    hints: ['반지는 다시 이렇게 조용하지 않습니다. 손님이 들어오기 전에 찍으세요.', '남쪽에서 온실로 들어가세요. 꽃다발이 놓인 탁자가 왼쪽에 있습니다. 접사 렌즈라야 충분히 가까이 갑니다. 줌으로는 안 됩니다.', '벨모라 100mm 접사, 탁자 가장자리에 붙어 약 70cm 거리, f/8, 보석에 초점. 숨을 참으세요. 이 거리에서는 떨림이 다 보입니다. 촛불이 모든 것을 주황으로 물들이면 U를 눌러 흰색이 희게 보이게 하세요.'],
+    lesson: '가까이서는 심도가 밀리미터로 측정됩니다. 조리개를 조이고 초점 링 대신 몸을 움직이고, 촛불이 배경을 만들게 하세요.', target: spot('m-rings'),
+    check: m => all(hasTag(m, 'rings', { inFrame: 0.95, name: '한 쌍의 반지' }), macro(m, 0.14, 'rings'), sharp(m, best(m, 'rings'), 7, '한 쌍의 반지'), exposureOk(m, 1.2)) },
+  { id: 'event-kiss', title: '이제 키스해도 좋습니다', xp: 110, article: 'decisive-moment', recommended: { focal: [50, 135], aperture: [2.8, 5.6], shutter: [1 / 2000, 1 / 250] },
+    brief: '아치 아래 키스는 2초입니다. 정점에서, 둘 다 선명하게, 앞을 가리는 사람 없이.',
+    hints: ['순서를 아세요. 반지 다음에 주례자가 물러납니다. 그 한 걸음이 신호입니다.', '통로에 서서 낮은 해를 아치 뒤에 두고 두 사람을 옆모습으로. 일어나기 전에 초점을 맞추고 카메라를 계속 들고 있으세요.', '통로에서 두 사람과 약 4m, 50~85mm, f/4, 1/500초. 하객들이 일어설 때 하나를 세고 누르세요.'],
+    lesson: '결혼식은 다시 해 주지 않습니다. 다음에 무엇이 올지 알고, 30초 먼저 자리를 잡고, 순간이 완성될 때 누르면 됩니다.', target: spot('m-kiss'),
     check: m => all(hasTag(m, 'bride', { minCoverage: 0.05, inFrame: 0.3, name: 'bride' }), hasTag(m, 'groom', { minCoverage: 0.05, inFrame: 0.3, name: 'groom' }), action(m, 'kiss', 0.7, 'couple'), sharp(m, best(m, 'bride'), 5, 'couple'), frozen(m, 1 / 250, 'bride'), exposureOk(m, 1.6)) },
-  { id: 'event-reaction', title: 'Turn around', xp: 110, article: 'consent-ethics', recommended: { focal: [70, 200], aperture: [1.8, 4], shutter: [1 / 1000, 1 / 200] },
-    brief: 'Everybody looks at the couple. Turn around: the story is also in the front row. Bring me a tear or a real laugh, soft background.',
-    hints: ['While the vows are spoken, watch the faces of the parents, not the couple.', "From beside the arch you see the front row in full evening sun. The bride's mother reaches for her eyes near the end of the vows. At dinner, the best man's joke does the same for the whole table.", 'Beside the arch, 85 mm upright, f/2.8, 1/250 s, focus on her eyes, 2 to 4 m away. The low sun is hard on skin: Brightness about -0.7. Stay quiet and stay put: people forget you after a minute.'],
-    lesson: 'Reactions are what families look at in twenty years. Keep your distance with a longer lens, wait until they have forgotten you, and never direct a tear.', target: spot('m-reaction'),
-    check: m => all(hasTag(m, 'reaction', { minCoverage: 0.05, facing: 0.2, inFrame: 0.18, sharp: true, name: 'family member' }), peak(m), hasTag(m, 'reaction', { minCoverage: 0.05, facing: 0.2, inFrame: 0.18, sharp: true }), shallow(m, 14), exposureOk(m, 1.3)) },
-  { id: 'event-backlit', title: 'Golden twenty minutes', xp: 130, article: 'backlight', recommended: { focal: [85, 135], aperture: [1.4, 2.8], shutter: [1 / 4000, 1 / 250] },
-    brief: 'Couple portrait by the pond, sun behind them, while they hug, laugh or turn. Keep their faces readable and the background soft.',
-    hints: ['Your meter believes the sky. It does not know that you care about two faces.', 'Stand on the lawn east of the couple and look west across the water. Open the aperture and add exposure.', '85 mm, f/1.8, Brightness +0.7 to +1, about 5 m away. Press while they hug, laugh, turn or lean in, not while they stroll or change position.'],
-    lesson: 'Backlight gives glow, separation and mood, and fools every meter. Plus one stop is the usual answer; check the face, and let the sky go.', target: spot('m-backlit'),
+  { id: 'event-reaction', title: '돌아보세요', xp: 110, article: 'consent-ethics', recommended: { focal: [70, 200], aperture: [1.8, 4], shutter: [1 / 1000, 1 / 200] },
+    brief: '모두가 두 사람을 봅니다. 돌아보세요. 이야기는 앞줄에도 있습니다. 눈물이나 진짜 웃음을, 배경은 부드럽게 담아 오세요.',
+    hints: ['서약이 오가는 동안 두 사람이 아니라 부모의 얼굴을 보세요.', "아치 옆에서 보면 앞줄이 저녁 햇빛을 가득 받습니다. 신부의 어머니는 서약 끝에 눈가를 만집니다. 저녁에는 들러리의 농담이 테이블 전체를 그렇게 만듭니다.", '아치 옆에서 85mm 세로, f/2.8, 1/250초, 그녀의 눈에 초점, 2~4m 거리. 낮은 해는 피부에 강하니 밝기를 -0.7쯤으로. 조용히 그 자리에 있으세요. 사람들은 1분이면 당신을 잊습니다.'],
+    lesson: '가족들이 20년 뒤에 보는 것은 반응입니다. 긴 렌즈로 거리를 두고, 당신을 잊을 때까지 기다리고, 눈물을 연출하지 마세요.', target: spot('m-reaction'),
+    check: m => all(hasTag(m, 'reaction', { minCoverage: 0.05, facing: 0.2, inFrame: 0.18, sharp: true, name: '가족' }), peak(m), hasTag(m, 'reaction', { minCoverage: 0.05, facing: 0.2, inFrame: 0.18, sharp: true }), shallow(m, 14), exposureOk(m, 1.3)) },
+  { id: 'event-backlit', title: '황금의 20분', xp: 130, article: 'backlight', recommended: { focal: [85, 135], aperture: [1.4, 2.8], shutter: [1 / 4000, 1 / 250] },
+    brief: '연못가에서 두 사람의 인물 사진. 해를 뒤에 두고, 안거나 웃거나 돌아설 때. 얼굴은 읽히고 배경은 부드럽게.',
+    hints: ['노출계는 하늘을 믿습니다. 당신이 두 얼굴을 생각한다는 것을 모릅니다.', '두 사람 동쪽 잔디에 서서 물 건너 서쪽을 보세요. 조리개를 열고 노출을 더하세요.', '85mm, f/1.8, 밝기 +0.7~+1, 약 5m 거리. 걷거나 자세를 바꿀 때가 아니라 안거나 웃거나 기울 때 누르세요.'],
+    lesson: '역광은 빛무리와 분리, 분위기를 주고 모든 노출계를 속입니다. 보통 +1스톱이 답입니다. 얼굴을 확인하고 하늘은 포기하세요.', target: spot('m-backlit'),
     check: m => all(hasTag(m, 'couple', { minCoverage: 0.05, sharp: true, name: 'couple' }), action(m, ['embrace', 'laughing', 'twirl', 'almost_a_kiss'], 0.55, 'couple'), backlit(m), shallow(m, 17)) },
-  { id: 'event-toast', title: 'Everybody, glasses up', xp: 130, article: 'aperture', recommended: { focal: [24, 40], aperture: [8, 11], shutter: [1 / 125, 1 / 60] },
-    brief: 'The toast at the head table: at least five of the six, glasses up, sharp from the nearest face to the farthest.',
-    hints: ['A group in one line across the frame is a team photo. From the end of the table it becomes a picture with depth.', 'Go to one end of the head table and look along it. Depth needs a small aperture, and candlelight will push the ISO up. That is fine.', 'At the east end, 2 to 3 m from the nearest guest, 24 to 35 mm, f/8, 1/60 s, white balance around 3800 K, focus on the second person. They stand up right after the speech and hold the glasses for about four seconds.'],
-    lesson: 'For groups, aperture comes first: f/8 covers a row of six, and noise is easier to forgive than a blurred grandmother. Take three frames, somebody always blinks.', target: spot('m-toast'),
+  { id: 'event-toast', title: '모두, 잔을 들어', xp: 130, article: 'aperture', recommended: { focal: [24, 40], aperture: [8, 11], shutter: [1 / 125, 1 / 60] },
+    brief: '상석의 건배: 여섯 명 중 최소 다섯 명이 잔을 들고, 가장 가까운 얼굴부터 먼 얼굴까지 선명하게.',
+    hints: ['화면을 가로질러 한 줄로 선 단체는 팀 사진입니다. 테이블 끝에서 찍으면 깊이가 있는 사진이 됩니다.', '상석 한쪽 끝으로 가서 테이블을 따라 보세요. 깊이에는 조인 조리개가 필요하고, 촛불 때문에 ISO가 올라갑니다. 괜찮습니다.', '동쪽 끝에서 가장 가까운 손님과 2~3m, 24~35mm, f/8, 1/60초, 화이트 밸런스 3800K 근처, 두 번째 사람에 초점. 축사가 끝나면 모두 일어나 약 4초 동안 잔을 듭니다.'],
+    lesson: '단체에서는 조리개가 먼저입니다. f/8이면 여섯 명 줄이 다 들어오고, 할머니가 흐린 것보다 노이즈가 낫습니다. 세 장을 찍으세요. 누군가는 꼭 눈을 감습니다.', target: spot('m-toast'),
     check: m => all(action(m, 'toast', 0.6, 'toast'), wholeRow(m), apertureAtLeast(m, 5.6), exposureOk(m, 1.2)) },
-  { id: 'event-dance', title: 'Drag the shutter', xp: 150, article: 'shutter-speed', recommended: { focal: [24, 40], aperture: [2.8, 8], shutter: [1 / 30, 1 / 8] },
-    brief: 'First dance under the dome. Keep the room and its lights crisp and let the couple move through the exposure.',
-    hints: ['A fast shutter turns this room into a dark box. The bulbs need time.', 'Go wide, crouch at the edge of the dance floor and choose the shutter speed yourself.', 'Shutter priority, 1/15 s, 24 to 35 mm, crouched, bulbs in the frame. White balance near 3800 K keeps the dress white and the evening blue. Press as they turn. In a real job a small flash at the end of the exposure would freeze the faces on top of it.'],
-    lesson: 'Dragging the shutter lets the warm room in. Wide lens and a steady stance hold the place still, and the dance paints itself.', target: spot('m-dance'),
-    check: m => all(hasTag(m, 'dancer', { minCoverage: 0.025, inFrame: 0.8, name: 'dancing couple' }), action(m, 'first_dance', 0.4, 'dancer'), drag(m), wide(m, 40), exposureOk(m, 1.2)) },
-  { id: 'event-singer', title: 'Meter the face', xp: 150, article: 'metering', recommended: { focal: [70, 200], aperture: [2.8, 4], shutter: [1 / 1000, 1 / 200] },
-    brief: 'The singer of The Nightjars holds one long note in a hard white spotlight. Correct skin, black background, frozen.',
-    hints: ['The frame is mostly night, so the camera brightens everything and her face turns to paper.', 'The gap in front of the stage is open to you, enter it at either end of the barrier. Take exposure away until the skin has colour again.', '70 to 135 mm, f/2.8, 1/250 s, Brightness -1 to -1.3. Listen to the song: the first long note comes a few seconds in, and she holds one in every chorus while the lights drop to a single white spot.'],
-    lesson: 'Stage light is bright, it only looks dark. Meter the lit face (spot metering, or minus one to two stops) and stop trusting the average.', target: spot('m-singer'),
+  { id: 'event-dance', title: '셔터 끌기', xp: 150, article: 'shutter-speed', recommended: { focal: [24, 40], aperture: [2.8, 8], shutter: [1 / 30, 1 / 8] },
+    brief: '돔 아래 첫 춤. 홀과 조명은 또렷하게, 두 사람은 노출 동안 움직이게.',
+    hints: ['빠른 셔터는 이 홀을 어두운 상자로 만듭니다. 전구에는 시간이 필요합니다.', '넓게 잡고 댄스 플로어 가장자리에 앉아 셔터 속도를 직접 고르세요.', '셔터 우선, 1/15초, 24~35mm, 몸을 낮추고 전구를 화면에. 화이트 밸런스 3800K 근처면 드레스는 희고 저녁은 푸르게 남습니다. 두 사람이 돌 때 누르세요. 실제 촬영이라면 노출 끝에 작은 플래시를 터뜨려 얼굴을 위에 붙잡아 둘 것입니다.'],
+    lesson: '셔터를 끌면 따뜻한 홀이 들어옵니다. 광각과 안정된 자세가 장소를 붙잡고, 춤이 스스로 그려집니다.', target: spot('m-dance'),
+    check: m => all(hasTag(m, 'dancer', { minCoverage: 0.025, inFrame: 0.8, name: '춤추는 두 사람' }), action(m, 'first_dance', 0.4, 'dancer'), drag(m), wide(m, 40), exposureOk(m, 1.2)) },
+  { id: 'event-singer', title: '얼굴에 노출을', xp: 150, article: 'metering', recommended: { focal: [70, 200], aperture: [2.8, 4], shutter: [1 / 1000, 1 / 200] },
+    brief: '나이팅자스의 보컬이 강한 흰 스포트라이트 아래에서 긴 음을 하나 끕니다. 피부색은 맞고, 배경은 검고, 움직임은 멈추고.',
+    hints: ['화면 대부분이 밤이라 카메라가 모두를 밝히고 얼굴이 종이처럼 됩니다.', '무대 앞 공간은 열려 있습니다. 배리어 양 끝 어디로든 들어가세요. 피부에 색이 돌아올 때까지 노출을 줄이세요.', '70~135mm, f/2.8, 1/250초, 밝기 -1~-1.3. 노래를 들으세요. 첫 긴 음은 몇 초 뒤에 오고, 후렴마다 하나씩, 조명이 흰 점 하나로 떨어질 때 깁니다.'],
+    lesson: '무대 조명은 밝습니다. 어두워 보일 뿐입니다. 빛을 받는 얼굴에 노출을 맞추세요(스팟 측광, 또는 -1~-2스톱). 평균값은 믿지 마세요.', target: spot('m-singer'),
     check: m => all(hasTag(m, 'singer', { minCoverage: 0.05, facing: 0.1, inFrame: 0.2, sharp: true, name: 'singer' }), action(m, 'high_note', 0.65, 'singer'), frozen(m, 1 / 200, 'singer'), spotMeter(m)) },
-  { id: 'event-silhouettes', title: 'Hands and beams', xp: 160, article: 'genre-event', recommended: { focal: [14, 28], aperture: [2.8, 5.6], shutter: [1 / 250, 1 / 60] },
-    brief: 'One wide frame that says: you should have been here. The crowd as black shapes, the beams fanned out above.',
-    hints: ['You need no light on the crowd at all. The stage behind them does the work.', 'Work from the lawn behind the crowd, near the mixing desk, with your widest lens and exposure turned down.', '16 to 24 mm, f/4, 1/125 s, Brightness -1, camera level or slightly up. Wait for the chorus: that is when the hands go up.'],
-    lesson: 'A silhouette needs a clean outline and a bright background, nothing else. Expose for the beams and the crowd draws itself.', target: spot('m-crowd'),
-    check: m => all(wide(m, 28), action(m, 'hands_up', 0.7, 'crowd'), shapes(m), when(m.shutter <= 1 / 48, `${fmtShutter(m.shutter)} smears the hands. Use 1/60 s or faster.`, 'Hands crisp against the light.')) },
-  { id: 'event-finale', title: 'Last frame of the album', xp: 200, article: 'exposure-triangle', recommended: { focal: [24, 85], aperture: [2.8, 5.6], shutter: [1 / 500, 1 / 60] },
-    brief: 'Every album needs an ending. Choose yours: the confetti burst over the lawn, or the couple between the sparklers.',
-    hints: ['You cannot do both in one round. The cannons fire every 48 seconds, just as the sparklers are lit, and minutes of planning go into two seconds.', 'Confetti wants a fast shutter and a wide lens from behind the crowd. Sparklers want a slower one, from the garden side of the gravel path, with the couple coming towards you.', 'Confetti: 24 to 35 mm, f/2.8, 1/250 s or faster, 1 to 3 s after the bang. Sparklers: about 6 m away, 50 mm, f/2.8, 1/125 s, when they stop and kiss halfway.'],
-    lesson: 'An album is a sentence: place, details, people, peak, ending. Look at what you have today and ask which word is still missing.', target: spot('m-finale'), check: m => finale(m) },
+  { id: 'event-silhouettes', title: '손과 빛줄기', xp: 160, article: 'genre-event', recommended: { focal: [14, 28], aperture: [2.8, 5.6], shutter: [1 / 250, 1 / 60] },
+    brief: '여기 있었어야 한다고 말하는 한 장. 군중은 검은 형태로, 빛줄기는 그 위로 펼쳐지게.',
+    hints: ['군중에는 빛이 전혀 필요 없습니다. 뒤의 무대가 그 일을 합니다.', '군중 뒤 잔디, 믹싱 데스크 근처에서 가장 넓은 렌즈로 노출을 낮춰 작업하세요.', '16~24mm, f/4, 1/125초, 밝기 -1, 카메라는 수평 또는 살짝 위로. 후렴을 기다리세요. 그때 손이 올라갑니다.'],
+    lesson: '실루엣에는 깨끗한 윤곽과 밝은 배경, 그뿐입니다. 빛줄기에 노출을 맞추면 군중이 스스로 그려집니다.', target: spot('m-crowd'),
+    check: m => all(wide(m, 28), action(m, 'hands_up', 0.7, 'crowd'), shapes(m), when(m.shutter <= 1 / 48, `${fmtShutter(m.shutter)}은(는) 손을 번지게 합니다. 1/60초 이상을 쓰세요.`, '빛 앞에서 손이 또렷합니다.')) },
+  { id: 'event-finale', title: '앨범의 마지막 장', xp: 200, article: 'exposure-triangle', recommended: { focal: [24, 85], aperture: [2.8, 5.6], shutter: [1 / 500, 1 / 60] },
+    brief: '앨범에는 끝이 필요합니다. 고르세요. 잔디 위 색종이 터짐, 아니면 불꽃 사이의 두 사람.',
+    hints: ['한 번에 둘 다는 안 됩니다. 대포는 48초마다, 불꽃이 켜질 때 터지고, 몇 분의 계획이 2초에 담깁니다.', '색종이는 빠른 셔터와 광각으로 군중 뒤에서. 불꽃은 조금 느린 셔터로 자갈길 정원 쪽에서, 두 사람이 이쪽으로 걸어오게.', '색종이: 24~35mm, f/2.8, 1/250초 이상, 터진 뒤 1~3초. 불꽃: 약 6m 거리, 50mm, f/2.8, 1/125초, 두 사람이 멈춰 중간쯤에서 키스할 때.'],
+    lesson: '앨범은 문장입니다. 장소, 세부, 사람, 정점, 끝. 오늘 찍은 것을 보고 어떤 단어가 아직 빠졌는지 물으세요.', target: spot('m-finale'), check: m => finale(m) },
 ];

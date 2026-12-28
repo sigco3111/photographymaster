@@ -17,7 +17,7 @@ export function clampSettings(g: GearState) {
 }
 /** automatic exposure: fills in the parameters the current mode controls so that the exposure matches targetEV (scene EV - compensation). */
 /** White balance presets. The number tells the camera the colour of the light; it answers with the opposite tint. */
-export const WHITE_BALANCE: { k: number; name: string }[] = [{ k: 5500, name: 'Daylight' }, { k: 6500, name: 'Cloudy' }, { k: 7500, name: 'Shade' }, { k: 2900, name: 'Candle' }, { k: 3400, name: 'Tungsten' }, { k: 4200, name: 'Fluorescent' }];
+export const WHITE_BALANCE: { k: number; name: string }[] = [{ k: 5500, name: '맑은 날' }, { k: 6500, name: '흐린 날' }, { k: 7500, name: '그늘' }, { k: 2900, name: '촛불' }, { k: 3400, name: '텅스텐' }, { k: 4200, name: '형광등' }];
 const kelvin = (k: number): [number, number, number] => { const w = (l: number) => 1 / (Math.pow(l, 5) * (Math.exp(14388 / (l * k)) - 1)); return [w(0.61), w(0.55), w(0.465)]; };
 /** linear RGB gains, brightness kept; softened, as camera makers leave some warmth in warm light */
 export function wbGains(k = 5500): [number, number, number] { const a = kelvin(5500), b = kelvin(k), g = a.map((v, i) => Math.pow((v / a[1]) / (b[i] / b[1]), 0.88)); const y = g[0] * 0.2126 + g[1] * 0.7152 + g[2] * 0.0722; return [g[0] / y, g[1] / y, g[2] / y]; }

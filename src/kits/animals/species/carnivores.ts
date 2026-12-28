@@ -94,7 +94,7 @@ function lion(male: boolean, cub = false): SpeciesDef {
 register('lion', lion(true)); register('lioness', lion(false)); register('lion-cub', lion(false, true));
 
 const CH: CatHead = { O: [0.79, 0.9], k: 0.64, muzzle: 0.72, wide: 0.93, big: true, dome: 0.01 };
-register('cheetah', { height: 1.0, length: 1.45, width: 0.36, label: 'Cheetah', tags: ['cheetah', 'predator', 'mammal', 'fast'], interest: 0.95, k: 0.035, s: 0.02, size: 0.5, lidDir: [0.88, 0.03, 0.47], tint: 0.04, grid: 1.09,
+register('cheetah', { height: 1.0, length: 1.45, width: 0.36, label: '치타', tags: ['cheetah', 'predator', 'mammal', 'fast'], interest: 0.95, k: 0.035, s: 0.02, size: 0.5, lidDir: [0.88, 0.03, 0.47], tint: 0.04, grid: 1.09,
   coat: { pattern: 'cheetah', fur: 0.0095, furFine: 1.3, ribs: { f0: 0.15, f1: -0.24, y0: 0.42, y1: 0.73, gap: 0.044, slant: 0.35, amp: 0.004 }, dark: 0x17100c, cell: 33, hairScale: 16, hairLen: 0.004, snarl: [CH.O[0], CH.O[1], CH.k], iris: 0xb06a20, irisEdge: 0x3a1c0a, pupil: 'round', pupilSize: 0.26, rim: 1.1, sheen: 0.6, hairBump: 0.6, inks: catInks(CH, true, 0x17100e) },
   sculpt: (S, B, H, rng) => {
     buildQuad(S, B, { rear: [0.12, -0.2, 0.13], jawOpen: 0.5, jawShut: 0.2, k: 0.05, lean: 1.05, j: { body: [0, 0.6], hips: [-0.3, 0.66], chest: [0.2, 0.63], belly: [-0.04, 0.56], neck: [[0.46, 0.74], [0.6, 0.83]], head: [0.735, 0.9], jaw: hp(CH, 0.02, -0.06), ear: hp(CH, -0.04, 0.05, 0.08), eye: hp(CH, 0.128, 0.038, 0.054), tail: [[-0.62, 0.68], [-0.75, 0.56], [-0.86, 0.42], [-0.97, 0.3], [-1.1, 0.24]],
@@ -109,7 +109,7 @@ register('cheetah', { height: 1.0, length: 1.45, width: 0.36, label: 'Cheetah', 
   rig: { neck: names('neck', 2), tail: names('tail', 5), legs: LEGS.paw, muzzle: hp(CH, 0.27, -0.12), gaits: pawGaits(0.75, { walk: { S: 1.15, T: 0.95 }, run: { S: 6.2, T: 0.36, duty: 0.14, flex: 0.38, bob: 0.07, lift: 0.22, liftH: 0.2, pitch: 0.08, neck: -0.1 } }), alertNeck: 0.18, earAlert: 0.4, restY: 0.345, restNeck: 0.15, graze: { head: -0.5, y: 0.06, pitch: -0.12, bend: 0.05 }, drink: { head: -0.4, y: 0.02, pitch: -0.3, bend: 0.12 }, roarLid: 0.5, lidTravel: 0.64, roarJaw: 0.55, tailRest: 0.05, tailCurl: 0.35, swish: 0.9 } });
 
 const DC: CatHead = { O: [0.215, 0.285], k: 0.31, muzzle: 0.68, wide: 1.12 };
-register('cat', { height: 0.33, length: 0.5, width: 0.16, label: 'Cat', tags: ['cat', 'pet', 'mammal', 'urban'], interest: 0.75, k: 0.014, s: 0.008, size: 0.2, lidDir: [0.88, 0.03, 0.47], tint: 0.12,
+register('cat', { height: 0.33, length: 0.5, width: 0.16, label: '고양이', tags: ['cat', 'pet', 'mammal', 'urban'], interest: 0.75, k: 0.014, s: 0.008, size: 0.2, lidDir: [0.88, 0.03, 0.47], tint: 0.12,
   coat: { pattern: 'tabby', fur: 0.009, furFine: 1, dark: 0x2a201a, hairScale: 40, hairLen: 0.0025, iris: 0xa8a03a, irisEdge: 0x3a4414, pupil: 'slit', pupilSize: 0.45, rim: 1.4, sheen: 1, hairBump: 0.4, inks: catInks(DC, false, 0x84605a) },
   sculpt: (S, B, H, rng) => {
     buildQuad(S, B, { rear: [0.04, -0.06, 0.045], jawOpen: 0.5, k: 0.022, j: { body: [0, 0.175], hips: [-0.1, 0.19], chest: [0.06, 0.185], belly: [-0.01, 0.155], neck: [[0.135, 0.215], [0.17, 0.25]], head: [0.19, 0.275], jaw: hp(DC, 0.02, -0.06), ear: hp(DC, -0.03, 0.09, 0.062), eye: hp(DC, 0.140, 0.046, 0.052), tail: [[-0.2, 0.2], [-0.24, 0.17], [-0.27, 0.125], [-0.3, 0.085], [-0.34, 0.06]],
